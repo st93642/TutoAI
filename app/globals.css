@@ -55,10 +55,21 @@ html[data-font-scale="lg"] {
 
 @layer base {
   html {
+    --bar-height: 4rem;
     background-color: var(--bg-page);
     color: var(--text-primary);
     font-family: var(--font-body), system-ui, -apple-system, sans-serif;
     scroll-padding-top: 5.25rem;
+  }
+
+  @media (min-width: 640px) {
+    html { --bar-height: 4.25rem; }
+  }
+
+  @media screen and (min-height: 34rem) {
+    html:has(.lesson-nav) {
+      scroll-padding-top: calc(var(--bar-height) + 5.25rem);
+    }
   }
 
   body {
@@ -137,6 +148,29 @@ html[data-reduced-motion="true"] *::after {
 }
 
 @layer components {
+  .form-field {
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.8rem;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    font-size: max(1rem, 16px);
+    line-height: 1.5;
+    padding: 0.75rem 1rem;
+    transition: border-color 150ms;
+  }
+
+  .form-field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .form-field:hover { border-color: var(--text-muted); }
+  .form-field:focus {
+    border-color: var(--accent-primary);
+    outline: 3px solid var(--accent-primary-soft);
+    outline-offset: 0;
+  }
+
   .icon-button {
     display: inline-flex;
     width: 2.5rem;
@@ -188,7 +222,7 @@ html[data-reduced-motion="true"] *::after {
     color: var(--accent-primary);
   }
 
-  .setting-option, .lesson-jump {
+  .setting-option {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -197,20 +231,11 @@ html[data-reduced-motion="true"] *::after {
     background-color: var(--bg-surface);
     border-radius: 0.7rem;
     font-size: 0.9375rem;
-    padding: 0.6rem 0.9rem;
-  }
-
-  .setting-option {
+    padding: 0.6rem 0.2rem;
     flex-direction: column;
-    padding-inline: 0.2rem;
   }
 
-  .lesson-jump {
-    font-weight: 600;
-    color: var(--accent-primary);
-  }
-
-  .lesson-jump:hover, .setting-option[aria-pressed="true"] {
+  .setting-option[aria-pressed="true"] {
     border-color: var(--accent-primary);
   }
 
@@ -229,7 +254,83 @@ html[data-reduced-motion="true"] *::after {
     transition: background-color 160ms, box-shadow 160ms;
   }
 
-  .primary-link:hover {
+  .quiz-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .quiz-secondary:hover {
+    background: var(--bg-subtle);
+  }
+
+  .quiz-choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.85rem;
+    padding: 0.75rem 1rem;
+    line-height: 1.4;
+    transition: border-color 150ms, background-color 150ms;
+  }
+
+  .choice-letter {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 0.55rem;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .quiz-choice:has(:focus-visible) {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  .quiz-choice:has(:enabled):hover {
+    border-color: var(--accent-primary);
+  }
+
+  .quiz-choice[data-answer] {
+    --choice: var(--accent-primary);
+    background-color: var(--accent-primary-soft);
+    border-color: var(--choice);
+  }
+
+  .quiz-choice[data-answer="correct"] {
+    --choice: var(--accent-secondary);
+    background-color: var(--accent-secondary-soft);
+  }
+
+  .quiz-choice[data-answer="wrong"] {
+    --choice: var(--accent-error);
+    background-color: var(--accent-error-soft);
+  }
+
+  .quiz-choice[data-answer] .choice-letter {
+    color: var(--on-accent-primary);
+    background-color: var(--choice);
+  }
+
+  .primary-link:disabled {
+    cursor: not-allowed;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    box-shadow: none;
+  }
+
+  .primary-link:hover:not(:disabled) {
     background: #4f36cf;
     box-shadow: 0 4px 12px #3d25ad38;
   }
@@ -279,6 +380,7 @@ html[data-reduced-motion="true"] *::after {
   }
 
   .module-card {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: auto 1fr auto;
     grid-template-areas: "icon label arrow" "title title title" "intro intro intro" "score score score";
@@ -293,10 +395,32 @@ html[data-reduced-motion="true"] *::after {
     transition: border-color 180ms, box-shadow 180ms, transform 180ms;
   }
 
+  @container (max-width: 16rem) {
+    .module-arrow .resume-label { display: none; }
+  }
+
+  .module-card[data-resume] {
+    border-color: color-mix(in srgb, var(--accent-primary) 52%, var(--border-hairline));
+  }
+
+  .resume-label {
+    padding: 0.2rem 0.55rem;
+    color: var(--accent-primary);
+    background-color: var(--accent-primary-soft);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 0.6rem;
+  }
+
   .module-card:hover {
     border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--border-hairline));
     box-shadow: 0 6px 20px #2119570d;
-    transform: translateY(-2px);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html:not([data-reduced-motion="true"]) .module-card:hover {
+      transform: translateY(-2px);
+    }
   }
 
   .topic-icon {
@@ -351,6 +475,9 @@ html[data-reduced-motion="true"] *::after {
   }
 
   .module-arrow {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     grid-area: arrow;
     color: var(--text-muted);
   }
@@ -373,9 +500,106 @@ html[data-reduced-motion="true"] *::after {
     padding: 1rem 1.25rem;
   }
 
+  .module-row .resume-label { display: none; }
+
+  @media (min-width: 48rem) {
+    .module-row {
+      grid-template-areas: "icon label score arrow" "icon title score arrow";
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-rows: auto auto;
+    }
+    .module-row .module-score { margin-top: 0; margin-right: 1rem; }
+    .module-row .resume-label { display: inline; }
+  }
+
   .module-row .module-title {
     font-size: 1rem;
     margin-top: 0.2rem;
+  }
+
+  .lesson > :is(section, aside, .lesson-footer) {
+    margin-top: 2.5rem;
+  }
+
+  .lesson > .lesson-nav + section {
+    margin-top: 1.5rem;
+  }
+
+  .lesson-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .lesson-nav {
+    z-index: 25;
+    display: flex;
+    gap: 0.25rem;
+    justify-content: space-between;
+    padding: 0.3rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.95rem;
+    box-shadow: 0 2px 6px #13143a06;
+  }
+
+  @media screen and (min-height: 34rem) {
+    .lesson-nav {
+      position: sticky;
+      top: var(--bar-height);
+      box-shadow: 0 0 0 0.35rem var(--bg-page), 0 6px 12px #13143a08;
+    }
+  }
+
+  .lesson-nav a {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.3rem;
+    font-size: 0.96rem;
+    text-align: center;
+    line-height: 1.15;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 0.65rem;
+    transition: background-color 160ms, color 160ms;
+  }
+
+  .lesson-nav a:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+
+  .lesson-nav a[aria-current] {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+  }
+
+  .lesson-nav svg { flex: none; }
+
+  @media (max-width: 639px) {
+    .lesson-nav a {
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.35rem 0;
+      font-size: 0.8rem;
+    }
+
+    .lesson > :is(section, aside, .lesson-footer) {
+      margin-top: 1.75rem;
+    }
+
+    .lesson-footer .primary-link {
+      padding-inline: 0.85rem;
+      font-size: 0.94rem;
+      gap: 0.45rem;
+    }
   }
 
   @media (max-width: 767px) {
@@ -409,6 +633,9 @@ html[data-reduced-motion="true"] *::after {
   }
 
   @media (max-width: 370px) {
+    #topics { font-size: 1.06rem; }
+    #topics span, .lesson > header .topic-icon { display: none; }
+    .lesson > header button { padding-inline: 0.5rem; }
     .course-hero::before { display: none; }
     .course-hero h1 { max-width: none; }
   }

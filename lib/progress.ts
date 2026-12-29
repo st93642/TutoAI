@@ -45,5 +45,5 @@ export function parseProgress(raw: string | null): ProgressState {
 
 export function nextLesson({ completedModules, lastVisitedModule }: ProgressState) {
   if (lastVisitedModule && !completedModules.includes(lastVisitedModule)) return lastVisitedModule;
-  return moduleIds.find((id) => !completedModules.includes(id)) ?? lastVisitedModule ?? 1;
+  return moduleIds.find((id) => !completedModules.includes(id)) ?? moduleIds[0];
 }

@@ -291,6 +291,6 @@ export function QuizVisual({ id }: { id: string }) {
     <svg viewBox="0 0 480 200" role="img" aria-label={caption[0]} className="mx-auto my-2 block w-full max-w-xl">
       <Diagram id={id} />
     </svg>
-    <p className="text-xs leading-relaxed text-[var(--text-muted)]">{caption[1]}</p>
+    <p className="text-sm leading-relaxed text-[var(--text-muted)]">{caption[1]}</p>
   </figure>;
 }

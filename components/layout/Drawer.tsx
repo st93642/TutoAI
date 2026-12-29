@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface DrawerProps {
@@ -13,7 +13,7 @@ interface DrawerProps {
 export function Drawer({ title, onClose, left, children }: DrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     const previous = document.body.style.overflow;

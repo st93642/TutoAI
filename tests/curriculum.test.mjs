@@ -118,12 +118,12 @@ test('progress tolerates damaged storage without losing valid results or notes',
   });
 });
 
-test('resume an unfinished lesson or suggest the first incomplete one', () => {
+test('resume an unfinished lesson, suggest the first incomplete one or review from the start', () => {
   assert.equal(nextLesson(DEFAULT_STATE), 1);
   const state = { ...DEFAULT_STATE, lastVisitedModule: 7 };
   assert.equal(nextLesson(state), 7);
   assert.equal(nextLesson({ ...state, completedModules: [1, 7] }), 2);
-  assert.equal(nextLesson({ ...state, completedModules: [1,2,3,4,5,6,7,8,9] }), 7);
+  assert.equal(nextLesson({ ...state, completedModules: [1, 2, 3, 4, 5, 6, 7, 8, 9] }), 1);
 });
 
 test('a quota failure keeps typed notes in memory and retries the next write', (t) => {

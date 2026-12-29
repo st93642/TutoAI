@@ -12,15 +12,15 @@ const icons = [
 export function ConceptCards({ moduleId }: { moduleId: number }) {
   const cards = CONCEPT_CARDS[moduleId] ?? [];
   return <section className="space-y-3">
-    <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">Jēdzieni un piemēri</h2>
+    <h2 className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)]">Jēdzieni un piemēri</h2>
     <div className="grid gap-3 md:grid-cols-3">
       {cards.map((card, index) => {
         const Icon = icons[moduleId - 1]?.[index] ?? BookOpen;
-        return <article key={card.title} className="space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+        return <article key={card.title} className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
           <span className="inline-flex rounded-lg bg-[var(--accent-primary-soft)] p-2 text-[var(--accent-primary)]"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-          <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">{card.title}</h3>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">{card.detail}</p>
-          <p className="border-t border-[var(--border-hairline)] pt-3 text-xs leading-relaxed text-[var(--text-primary)]">
+          <h3 className="font-display text-base font-bold text-[var(--text-primary)]">{card.title}</h3>
+          <p className="flex-1 text-[0.96rem] leading-relaxed text-[var(--text-muted)]">{card.detail}</p>
+          <p className="w-full border-t border-[var(--border-hairline)] pt-3 text-sm leading-relaxed text-[var(--text-primary)]">
             <strong>Piemērs</strong> · {card.example}
           </p>
         </article>;

@@ -1,7 +1,12 @@
-import { GlossaryView } from '@/components/views/GlossaryView';
+import { Suspense } from 'react';
+import { FilteredGlossary, GlossaryView } from '@/components/views/GlossaryView';
 
 export const metadata = { title: 'Terminu vārdnīca · TutoAI' };
 
 export default function GlossaryPage() {
-  return <GlossaryView />;
+  return (
+    <Suspense fallback={<GlossaryView />}>
+      <FilteredGlossary />
+    </Suspense>
+  );
 }

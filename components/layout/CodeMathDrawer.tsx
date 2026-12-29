@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Code2, Copy, Sigma } from 'lucide-react';
 
 interface CodeMathDrawerProps {
+  expanded: boolean;
+  onToggle: () => void;
   mathTitle: string;
   mathLines: { label: string; formula: string; note: string }[];
   pythonTitle: string;
@@ -11,12 +13,13 @@ interface CodeMathDrawerProps {
 }
 
 export function CodeMathDrawer({
+  expanded,
+  onToggle,
   mathTitle,
   mathLines,
   pythonTitle,
   pythonCode,
 }: CodeMathDrawerProps) {
-  const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState<'math' | 'python'>('math');
   const [copyStatus, setCopyStatus] = useState<'ready' | 'copied' | 'failed'>('ready');
 
@@ -31,35 +34,35 @@ export function CodeMathDrawer({
   };
 
   return (
-    <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+    <section id="code" className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
       <button
         type="button"
-        onClick={() => setExpanded((prev) => !prev)}
+        onClick={onToggle}
         aria-expanded={expanded}
         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)]/60"
       >
         <div>
-          <p className="text-xs font-medium text-[var(--text-muted)]">
-            4. solis · Padziļināts ieskats (pēc izvēles)
+          <p className="lesson-step text-[var(--accent-primary)]">
+            4. solis · Padziļināti
           </p>
-          <h3 className="mt-0.5 font-display text-base font-semibold text-[var(--text-primary)]">
-            Parādīt matemātiku un Python kodu
+          <h3 className="mt-2 font-display text-lg font-bold text-[var(--text-primary)]">
+            Matemātika un Python kods
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)] whitespace-nowrap shrink-0">
-          <span>{expanded ? 'Sakļaut' : 'Atvērt'}</span>
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] whitespace-nowrap shrink-0">
+          <span className="hidden sm:inline">{expanded ? 'Sakļaut' : 'Atvērt'}</span>
           {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </span>
       </button>
 
       {expanded && (
-        <div className="border-t border-[var(--border-hairline)] p-5">
+        <div className="border-t border-[var(--border-hairline)] p-3 sm:p-5">
           <div className="mb-4 inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] p-1">
             <button
               type="button"
               aria-pressed={tab === 'math'}
               onClick={() => setTab('math')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                 tab === 'math'
                   ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -72,7 +75,7 @@ export function CodeMathDrawer({
               type="button"
               aria-pressed={tab === 'python'}
               onClick={() => setTab('python')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                 tab === 'python'
                   ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -98,7 +101,7 @@ export function CodeMathDrawer({
                     <p className="mt-2 font-mono text-sm font-semibold text-[var(--accent-primary)]">
                       {line.formula}
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                       {line.note}
                     </p>
                   </div>

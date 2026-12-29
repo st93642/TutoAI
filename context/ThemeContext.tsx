@@ -4,10 +4,11 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useSyncExternalStore,
 } from 'react';
+import { THEME_KEY } from '@/lib/theme-init';
 import { createLocalStore } from '@/lib/local-store';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -79,8 +80,6 @@ interface ThemeContextValue {
   setReducedMotion: (reduced: boolean) => void;
 }
 
-const STORAGE_KEY = 'ai_pamati_theme_v1';
-
 const DEFAULT_SETTINGS: ThemeSettings = {
   preference: 'light',
   fontScale: 'md',
@@ -109,7 +108,7 @@ function parseThemeSettings(raw: string | null): ThemeSettings {
   }
 }
 
-const theme = createLocalStore(STORAGE_KEY, DEFAULT_SETTINGS, parseThemeSettings);
+const theme = createLocalStore(THEME_KEY, DEFAULT_SETTINGS, parseThemeSettings);
 
 function subscribeMediaQuery(query: string) {
   return (callback: () => void) => {
@@ -140,7 +139,7 @@ function getFalseServerSnapshot(): boolean {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { value: settings } = useSyncExternalStore(
+  const snapshot = useSyncExternalStore(
     theme.subscribe,
     theme.getSnapshot,
     theme.getServerSnapshot
@@ -156,6 +155,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     getFalseServerSnapshot
   );
 
+  const { value: settings } = snapshot;
   const preference = settings.preference;
   const fontScale = settings.fontScale;
   const reducedMotion = settings.reducedMotion ?? systemReducedMotion;
@@ -163,7 +163,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resolvedTheme: ResolvedTheme =
     preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Keep the pre-paint settings until React reads the client store.
+    if (snapshot === theme.getServerSnapshot()) return;
     const root = document.documentElement;
     if (resolvedTheme === 'dark') {
       root.classList.add('dark');
@@ -172,7 +174,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     root.dataset.fontScale = fontScale;
     root.dataset.reducedMotion = reducedMotion ? 'true' : 'false';
-  }, [resolvedTheme, fontScale, reducedMotion]);
+  }, [snapshot, resolvedTheme, fontScale, reducedMotion]);
 
   const setPreference = useCallback((pref: ThemePreference) => {
     theme.update((prev) => ({ ...prev, preference: pref }));

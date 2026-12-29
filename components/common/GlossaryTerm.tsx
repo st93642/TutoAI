@@ -24,7 +24,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
 
       const centered = anchor.left + (anchor.width - tooltip.offsetWidth) / 2;
       const left = Math.max(12, Math.min(centered, document.documentElement.clientWidth - tooltip.offsetWidth - 12));
-      const above = anchor.top - 80;
+      const above = anchor.top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       const below = window.innerHeight - anchor.bottom;
       const showAbove = above >= tooltip.offsetHeight || above >= below;
       tooltip.style.left = `${left - anchor.left}px`;
@@ -65,7 +65,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
   return (
     <span
       ref={containerRef}
-      className="relative inline-block"
+      className="relative inline-block max-w-full"
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen('hover'); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setOpen(null); }}
     >
@@ -74,7 +74,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
         onClick={() => setOpen((prev) => prev === 'selected' ? null : 'selected')}
         onBlur={() => setOpen(null)}
         aria-describedby={open ? tooltipId : undefined}
-        className="inline cursor-help border-b border-dotted border-[var(--accent-primary)] font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+        className="cursor-help py-1 text-left font-medium wrap-anywhere underline decoration-[var(--accent-primary)] decoration-dotted underline-offset-4 transition-colors hover:text-[var(--accent-primary)]"
         aria-expanded={!!open}
       >
         {children ?? entry.lv}
@@ -90,7 +90,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
           <span className="block font-display text-sm font-semibold text-[var(--text-primary)]">
             {entry.lv}
           </span>
-          <span className="mt-0.5 block font-mono text-xs text-[var(--accent-primary)]">
+          <span lang="en" className="mt-0.5 block text-sm text-[var(--accent-primary)]">
             {entry.en}
           </span>
           <span className="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">

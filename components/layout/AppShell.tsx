@@ -97,14 +97,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#saturs" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-[var(--bg-surface)] focus:p-4">Pāriet uz saturu</a>
       {!collapsed && (
         <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:flex no-print">
-          <div className="flex h-17 shrink-0 items-center border-b border-[var(--border-hairline)] px-6"><Brand /></div>
+          <div className="flex h-[var(--bar-height)] shrink-0 items-center border-b border-[var(--border-hairline)] px-6"><Brand /></div>
           <Sidebar />
         </aside>
       )}
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 sm:h-17 sm:px-6 lg:px-8 no-print">
-          <button type="button" className="icon-button lg:hidden" aria-label="Atvērt navigāciju" onClick={() => setDrawer('navigation')}>
+        <header className="sticky top-0 z-30 flex h-[var(--bar-height)] items-center gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 sm:px-6 lg:px-8 no-print">
+          <button type="button" className="icon-button lg:hidden" aria-label="Atvērt navigāciju" aria-haspopup="dialog" onClick={() => setDrawer('navigation')}>
             <Menu size={21} />
           </button>
           <div className={collapsed ? 'flex' : 'flex lg:hidden'}><Brand /></div>
@@ -122,14 +122,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
-            <button type="button" className="icon-button" title={isDark ? 'Gaišā tēma' : 'Tumšā tēma'}
+            <button type="button" className="icon-button" aria-label={isDark ? 'Gaišā tēma' : 'Tumšā tēma'} title={isDark ? 'Gaišā tēma' : 'Tumšā tēma'}
               onClick={() => setPreference(isDark ? 'light' : 'dark')}>
               {isDark ? <Sun size={20} /> : <Moon size={19} />}
             </button>
-            <button type="button" className="icon-button" title="Iestatījumi" onClick={() => setDrawer('settings')}>
+            <button type="button" className="icon-button" aria-label="Iestatījumi" aria-haspopup="dialog" title="Iestatījumi" onClick={() => setDrawer('settings')}>
               <Settings2 size={20} />
             </button>
-            <button type="button" aria-label="Studiju ceļvedis" onClick={() => setDrawer('guide')}
+            <button type="button" aria-label="Studiju ceļvedis" aria-haspopup="dialog" onClick={() => setDrawer('guide')}
               className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary-soft)] px-2.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:bg-[var(--bg-subtle)] sm:ml-3 sm:px-4">
               <BookOpen size={18} /><span className="hidden sm:inline">Studiju ceļvedis</span>
             </button>
