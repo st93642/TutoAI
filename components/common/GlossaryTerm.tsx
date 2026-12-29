@@ -22,11 +22,18 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
       const anchor = containerRef.current?.getBoundingClientRect();
       if (!tooltip || !anchor) return;
 
+      const topInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (anchor.bottom <= topInset || anchor.top >= window.innerHeight) {
+        setOpen(null);
+        return;
+      }
+
       const centered = anchor.left + (anchor.width - tooltip.offsetWidth) / 2;
       const left = Math.max(12, Math.min(centered, document.documentElement.clientWidth - tooltip.offsetWidth - 12));
-      const above = anchor.top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-      const below = window.innerHeight - anchor.bottom;
-      const showAbove = above >= tooltip.offsetHeight || above >= below;
+      const above = anchor.top - topInset;
+      const below = window.innerHeight - anchor.bottom - 8;
+      const showAbove = above >= tooltip.scrollHeight + 2 || above >= below;
+      tooltip.style.maxHeight = `${showAbove ? above : below}px`;
       tooltip.style.left = `${left - anchor.left}px`;
       tooltip.style.bottom = showAbove ? '100%' : 'auto';
       tooltip.style.top = showAbove ? 'auto' : '100%';
@@ -85,7 +92,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
           ref={tooltipRef}
           id={tooltipId}
           role="tooltip"
-          className="absolute z-40 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
+          className="absolute z-20 w-80 max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
         >
           <span className="block font-display text-sm font-semibold text-[var(--text-primary)]">
             {entry.lv}

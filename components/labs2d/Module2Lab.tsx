@@ -9,6 +9,17 @@ type ToolMode = 'wall' | 'start' | 'goal';
 const ROWS = 9;
 const COLS = 14;
 
+const CELL_STATES = {
+  start: ['Sākums', 'bg-[var(--accent-secondary)] text-[var(--on-accent-primary)] font-bold'],
+  goal: ['Mērķis', 'bg-[var(--accent-warm)] text-[var(--on-accent-primary)] font-bold'],
+  wall: ['Siena', 'bg-[var(--text-primary)] opacity-85 text-transparent'],
+  path: ['Atrastais ceļš', 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)] font-semibold'],
+  current: ['Pašreizējā šūna', 'bg-[var(--accent-warm)]/80 text-[var(--on-accent-primary)]'],
+  visited: ['Apmeklēta', 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'],
+  frontier: ['Gaida izpēti', 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'],
+  free: ['Brīva', 'bg-[var(--bg-surface)] text-[var(--text-muted)]'],
+} as const;
+
 const DEFAULT_WALLS = new Set<string>([
   '1,4', '2,4', '3,4', '4,4', '5,4', '6,4',
   '2,9', '3,9', '4,9', '5,9', '6,9', '7,9',
@@ -342,26 +353,11 @@ export function Module2Lab({
                 const isVisited = visitedSet.has(k);
                 const isFrontier = frontierSet.has(k);
 
-                let cellStyle = 'bg-[var(--bg-surface)] text-[var(--text-muted)]';
-                if (isWall) cellStyle = 'bg-[var(--text-primary)] opacity-85 text-transparent';
-                else if (isStart) cellStyle = 'bg-[var(--accent-secondary)] text-[var(--on-accent-primary)] font-bold';
-                else if (isGoal) cellStyle = 'bg-[var(--accent-warm)] text-[var(--on-accent-primary)] font-bold';
-                else if (isPath) cellStyle = 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)] font-semibold';
-                else if (isCurrent) cellStyle = 'bg-[var(--accent-warm)]/80 text-[var(--on-accent-primary)]';
-                else if (isVisited) cellStyle = 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]';
-                else if (isFrontier) cellStyle = 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]';
-
-                const cellState = isStart
-                  ? 'Sākums'
-                  : isGoal
-                  ? 'Mērķis'
-                  : isWall
-                  ? 'Siena'
-                  : isPath
-                  ? 'Atrastais ceļš'
-                  : isVisited
-                  ? 'Apmeklēta'
-                  : 'Brīva';
+                const state = isStart ? 'start' : isGoal ? 'goal' : isWall ? 'wall'
+                  : isPath ? 'path' : isCurrent ? 'current' : isVisited ? 'visited'
+                  : isFrontier ? 'frontier' : 'free';
+                const [label, cellStyle] = CELL_STATES[state];
+                const cellState = isCurrent && state !== 'current' ? `${label} · Pašreizējā šūna` : label;
 
                 return (
                   <button
@@ -369,6 +365,7 @@ export function Module2Lab({
                     type="button"
                     onClick={() => handleCellClick(r, c)}
                     className={`aspect-square min-h-6 w-full rounded text-[11px] font-mono transition-colors ${cellStyle}`}
+                    aria-current={isCurrent ? 'step' : undefined}
                     title={`Šūna (${r + 1}, ${c + 1}) — ${cellState}`}
                     aria-label={`Rinda ${r + 1}, kolonna ${c + 1}: ${cellState}`}
                   >

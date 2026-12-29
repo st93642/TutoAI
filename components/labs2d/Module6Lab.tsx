@@ -6,6 +6,9 @@ import { fitLinearClassifier } from '@/lib/linear-classifier';
 
 type MLMode = 'linear' | 'logistic' | 'knn' | 'svm' | 'kmeans';
 
+const INITIAL_PROBE = { x: 49, y: 50 };
+const INITIAL_COORDINATES = { x: String(INITIAL_PROBE.x), y: String(INITIAL_PROBE.y) };
+
 interface DataPt {
   x: number; // 0..100
   y: number; // 0..100
@@ -46,6 +49,7 @@ export function Module6Lab() {
   const [mode, setMode] = useState<MLMode>('linear');
   const [points, setPoints] = useState<DataPt[]>(INITIAL_LINEAR);
   const [activeClass, setActiveClass] = useState<0 | 1>(0);
+  const [coordinates, setCoordinates] = useState(INITIAL_COORDINATES);
 
   // Linear regression manual slope/intercept
   const [slope, setSlope] = useState(0.65);
@@ -53,7 +57,7 @@ export function Module6Lab() {
 
   // k-NN controls
   const [kVal, setKVal] = useState(3);
-  const [probe, setProbe] = useState<{ x: number; y: number }>({ x: 49, y: 50 });
+  const [probe, setProbe] = useState(INITIAL_PROBE);
 
   // k-Means centroids
   const [centroids, setCentroids] = useState<{ x: number; y: number }[]>([
@@ -68,6 +72,8 @@ export function Module6Lab() {
 
   const switchMode = (next: MLMode) => {
     setMode(next);
+    setCoordinates(INITIAL_COORDINATES);
+    setProbe(INITIAL_PROBE);
     if (next === 'linear') {
       setPoints(INITIAL_LINEAR);
     } else {
@@ -168,19 +174,25 @@ export function Module6Lab() {
     );
   };
 
-  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const transform = e.currentTarget.getScreenCTM();
-    if (!transform) return;
-    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse());
-    const x = Math.round(point.x);
-    const y = Math.round(100 - point.y);
-    if (x < 0 || x > 100 || y < 0 || y > 100) return;
+  const placePoint = (x: number, y: number) => {
+    if (![x, y].every(n => Number.isInteger(n) && n >= 0 && n <= 100)) return;
+    setCoordinates({ x: String(x), y: String(y) });
     if (mode === 'knn') {
       setProbe({ x, y });
     } else {
       setPoints((prev) => [...prev, { x, y, cls: mode === 'linear' ? 0 : activeClass }]);
     }
   };
+
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const transform = e.currentTarget.getScreenCTM();
+    if (!transform) return;
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse());
+    placePoint(Math.round(point.x), Math.round(100 - point.y));
+  };
+
+  const lastPoint = points[points.length - 1];
+  const addedPoint = points.length > (mode === 'linear' ? INITIAL_LINEAR : INITIAL_CLASSES).length;
 
   return (
     <div className="space-y-8">
@@ -224,7 +236,7 @@ export function Module6Lab() {
 
       {/* Interactive 2D ML Canvas + Controls */}
       <div className="grid gap-6 lg:grid-cols-[1fr_250px]">
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3">
+        <div className="min-w-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3">
           <svg
             viewBox="0 0 100 100"
             role="img"
@@ -391,11 +403,37 @@ export function Module6Lab() {
                 </g>
               ))}
           </svg>
-          <p className="mt-2 text-xs text-[var(--text-muted)]">
-            {mode === 'knn'
-              ? 'Klikšķiniet jebkur uz grafika, lai pārvietotu jauno testa punktu.'
-              : 'Klikšķiniet uz grafika, lai pievienotu jaunu datu punktu.'}
-          </p>
+          <form
+            className="mx-auto mt-3 max-w-[410px]"
+            onSubmit={(event) => {
+              event.preventDefault();
+              placePoint(Number(coordinates.x), Number(coordinates.y));
+            }}
+          >
+            <p className="text-sm text-[var(--text-muted)]">
+              Izvēlieties vietu grafikā vai ievadiet koordinātas no 0 līdz 100.
+            </p>
+            <div className="mt-2 flex flex-wrap items-end gap-2">
+              {(['x', 'y'] as const).map(axis => (
+                <label key={axis} className="min-w-20 flex-1 text-sm font-semibold">
+                  {axis.toUpperCase()}
+                  <input type="number" min={0} max={100} step={1} required inputMode="numeric"
+                    className="form-field mt-1 h-10 px-2 py-1 font-normal tabular-nums"
+                    value={coordinates[axis]}
+                    onChange={event => setCoordinates({ ...coordinates, [axis]: event.target.value })} />
+                </label>
+              ))}
+              <button type="submit"
+                className="min-h-10 grow rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-[var(--on-accent-primary)] hover:opacity-90">
+                {mode === 'knn' ? 'Pārvietot testa punktu' : 'Pievienot punktu'}
+              </button>
+            </div>
+            <p role="status" className="mt-2 text-sm text-[var(--text-muted)] tabular-nums">
+              {mode === 'knn'
+                ? `Testa punkts (${probe.x}, ${probe.y}) · Prognoze ${knnResult.predicted === 0 ? 'A' : 'B'}`
+                : `Punktu skaits ${points.length}${addedPoint ? ` · Pievienots (${lastPoint.x}, ${lastPoint.y})` : ''}`}
+            </p>
+          </form>
         </div>
 
         {/* Context Controls */}
@@ -455,7 +493,7 @@ export function Module6Lab() {
           {(mode === 'logistic' || mode === 'svm') && (
             <div className="space-y-4">
               <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
-                Pievienojamā klase (klikšķinot grafikā)
+                Jaunā punkta klase
               </p>
               <div className="flex gap-2">
                 <button

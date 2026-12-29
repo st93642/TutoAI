@@ -18,10 +18,30 @@ const { getPracticeQuestions } = require('../data/quiz-bank.ts');
 const { CONCEPT_CARDS } = require('../data/concept-cards.ts');
 const { LESSON_SOURCES } = require('../data/lesson-sources.ts');
 const { fitLinearClassifier } = require('../lib/linear-classifier.ts');
+const { coursePreview, webOrigin } = require('../lib/social-preview.ts');
 
 const visualSource = readFileSync(new URL('../components/common/QuizVisual.tsx', import.meta.url), 'utf8');
 const glossaryIds = new Set(GLOSSARY_ENTRIES.map(entry => entry.id));
 const allQuestionIds = new Set();
+
+test('social cards use the public app origin and ignore unconfigured URLs', () => {
+  const origin = webOrigin('https://course.example:8443/path?preview=1');
+  assert.equal(new URL(coursePreview.url, origin).href, 'https://course.example:8443/assets/course-preview.png');
+  assert.equal(webOrigin('http://localhost:3000').origin, 'http://localhost:3000');
+  for (const value of [undefined, '', 'MY_APP_URL', '/relative', 'file:///local']) {
+    assert.equal(webOrigin(value), undefined);
+  }
+});
+
+test('the published social image matches its dimensions and the favicon contains multiple ICO sizes', () => {
+  const png = readFileSync(new URL(`../public${coursePreview.url}`, import.meta.url));
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), coursePreview.width);
+  assert.equal(png.readUInt32BE(20), coursePreview.height);
+  const icon = readFileSync(new URL('../public/favicon.ico', import.meta.url));
+  assert.equal(icon.toString('hex', 0, 4), '00000100');
+  assert.ok(icon.readUInt16LE(4) > 1);
+});
 
 test('all nine modules have learning material and valid glossary references', () => {
   assert.deepEqual(CURRICULUM_MODULES.map(m => m.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);

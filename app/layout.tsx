@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
+import { coursePreview, webOrigin } from '@/lib/social-preview';
 import { themeInitScript } from '@/lib/theme-init';
 import { AppShell } from '@/components/layout/AppShell';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -27,18 +29,18 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-function resolveMetadataBase(): URL | undefined {
-  const raw = process.env.APP_URL;
-  if (!raw) return undefined;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
+// AI Studio may supply APP_URL at startup, after the build has finished.
+export async function generateMetadata(): Promise<Metadata> {
+  const configured = webOrigin(process.env.APP_URL);
+  if (configured) return { ...courseMetadata, metadataBase: configured };
+
+  const request = await headers();
+  const host = request.get('host');
+  const protocol = request.get('x-forwarded-proto') === 'http' ? 'http' : 'https';
+  return {
+    ...courseMetadata,
+    metadataBase: host ? webOrigin(`${protocol}://${host}`) : undefined,
+  };
 }
 
 const COURSE_JSON_LD = {
@@ -55,8 +57,8 @@ const COURSE_JSON_LD = {
   },
 };
 
-export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
+const courseMetadata: Metadata = {
+  icons: { icon: '/favicon.ico' },
   title: {
     default: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
     template: '%s · TutoAI',
@@ -71,11 +73,8 @@ export const metadata: Metadata = {
     'interaktīvs kurss',
     'TutoAI',
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   openGraph: {
+    images: [coursePreview],
     title: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
     description:
       'Interaktīva mācību vide iesācējiem ar 9 moduļiem, 2D un 3D laboratorijām un LV/EN terminu vārdnīcu.',
@@ -84,6 +83,7 @@ export const metadata: Metadata = {
     type: 'website',
   },
   twitter: {
+    images: [coursePreview],
     card: 'summary_large_image',
     title: 'Mākslīgā intelekta pamati · TutoAI',
     description:

@@ -549,9 +549,9 @@ print("Entropija (4 Jā, 4 Nē):", round(entropy(4, 4), 2))`,
       'svm',
       'gradient-descent',
     ],
-    lab2dTitle: 'Interaktīvā ML smilškaste un Datu priekšapstrādes laboratorija',
+    lab2dTitle: 'Mašīnmācīšanās un datu priekšapstrāde',
     lab2dPrompt:
-      'Klikšķiniet uz audekla, lai pievienotu punktus, pārslēdziet algoritmus (Lineārā regresija, Loģistiskā, k-NN, SVM, k-Means) un sakopiet netīru datu tabulu.',
+      'Pievienojiet punktus grafikā ar klikšķi vai ievadiet X un Y koordinātas. Izmēģiniet piecus algoritmus un sagatavojiet tabulas datus analīzei.',
     scene3dTitle: '3D Gradienta nolaišanās kļūdas ieleja',
     scene3dPrompt:
       'Vērojiet, kā bumbiņa ripo lejup uz zemāko kļūdas punktu. Pielāgojiet mācīšanās ātrumu (Learning Rate), lai redzētu lēnu rāpošanu, precīzu nolaišanos vai pāršaušanu!',
