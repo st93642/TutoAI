@@ -171,7 +171,7 @@ export function Module3Lab() {
             onClick={() => setActiveFacts(new Set())}
             className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
             <span>Notīrīt faktus</span>
           </button>
         </div>
@@ -186,6 +186,7 @@ export function Module3Lab() {
                 <button
                   key={f.id}
                   type="button"
+                  aria-pressed={on}
                   onClick={() => toggleFact(f.id)}
                   className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
                     on
@@ -220,7 +221,7 @@ export function Module3Lab() {
                     <span className="font-medium text-[var(--text-primary)]">
                       JA {rule.conditionText}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
                     <span
                       className={`font-semibold ${
                         fired ? 'text-[var(--accent-secondary)]' : 'text-[var(--text-muted)]'
@@ -231,7 +232,7 @@ export function Module3Lab() {
                   </div>
                   {fired && (
                     <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent-secondary)]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Secināts</span>
                     </span>
                   )}
@@ -259,6 +260,7 @@ export function Module3Lab() {
               <button
                 key={fr.name}
                 type="button"
+                aria-pressed={idx === frameIdx}
                 onClick={() => setFrameIdx(idx)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                   idx === frameIdx
@@ -308,6 +310,7 @@ export function Module3Lab() {
               <button
                 key={ex.lv}
                 type="button"
+                aria-pressed={idx === logicIdx}
                 onClick={() => setLogicIdx(idx)}
                 className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                   idx === logicIdx

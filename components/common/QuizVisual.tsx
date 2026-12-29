@@ -1,9 +1,10 @@
 import React from 'react';
 
-const blue = '#397dbd';
-const teal = '#258675';
-const amber = '#b7791f';
-const red = '#c55353';
+const blue = 'var(--accent-primary)';
+const teal = 'var(--accent-secondary)';
+const amber = 'var(--accent-warm)';
+const red = 'var(--accent-error)';
+const onFill = 'var(--on-accent-primary)';
 const ink = 'var(--text-primary)';
 const muted = 'var(--text-muted)';
 
@@ -79,8 +80,8 @@ function Diagram({ id }: { id: string }) {
           <Label x={25} y={y + 22}>{name}</Label>
           <rect x={49} y={y} width={g * 28} height={32} rx={4} fill={blue} />
           <rect x={49 + g * 28} y={y} width={h * 28} height={32} rx={4} fill={teal} />
-          <Label x={49 + g * 14} y={y + 21} color="white">g={g}</Label>
-          <Label x={49 + g * 28 + h * 14} y={y + 21} color="white">h={h}</Label>
+          <Label x={49 + g * 14} y={y + 21} color={onFill}>g={g}</Label>
+          <Label x={49 + g * 28 + h * 14} y={y + 21} color={onFill}>h={h}</Label>
           <Label x={49 + (g + h) * 28 + 9} y={y + 21} anchor="start">f={g + h}</Label>
         </g>)}
         <Label x={240} y={189} color={teal}>Vispirms A, jo 7 &lt; 9</Label>
@@ -100,7 +101,7 @@ function Diagram({ id }: { id: string }) {
         <Label x={12} y={27} anchor="start">Pozitīvi testi · 68</Label>
         <rect x={12} y={43} width={128} height={42} rx={5} fill={teal} />
         <rect x={140} y={43} width={328} height={42} rx={5} fill={amber} />
-        <Label x={76} y={69} color="white">19</Label><Label x={304} y={69} color="#1c242b">49</Label>
+        <Label x={76} y={69} color={onFill}>19</Label><Label x={304} y={69} color={onFill}>49</Label>
         <Label x={12} y={111} anchor="start" color={teal}>● Patiesi pozitīvi</Label>
         <Label x={240} y={111} anchor="start" color={amber}>● Viltus pozitīvi</Label>
         <Label x={240} y={165} size={19}>19 / 68 ≈ 28%</Label>

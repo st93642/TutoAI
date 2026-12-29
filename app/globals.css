@@ -80,6 +80,10 @@ html[data-font-scale="lg"] {
     -moz-osx-font-smoothing: grayscale;
   }
 
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
   button:not(:disabled), select, label:has(input:not(:disabled)) {
     cursor: pointer;
   }
@@ -129,12 +133,14 @@ input[type="range"] {
   }
 }
 
+html[data-reduced-motion="true"],
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media print {
@@ -448,11 +454,11 @@ html[data-reduced-motion="true"] *::after {
 
   .module-label {
     grid-area: label;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.01em;
     color: var(--text-muted);
-    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }
 
   .module-title {
@@ -548,8 +554,8 @@ html[data-reduced-motion="true"] *::after {
   @media screen and (min-height: 34rem) {
     .lesson-nav {
       position: sticky;
-      top: var(--bar-height);
-      box-shadow: 0 0 0 0.35rem var(--bg-page), 0 6px 12px #13143a08;
+      top: calc(var(--bar-height) + 0.4rem);
+      box-shadow: 0 -0.55rem 0 0.55rem var(--bg-page), 0 6px 14px #13143a0d;
     }
   }
 

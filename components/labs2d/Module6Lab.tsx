@@ -199,6 +199,7 @@ export function Module6Lab() {
             <button
               key={m.id}
               type="button"
+              aria-pressed={mode === m.id}
               onClick={() => switchMode(m.id)}
               className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 mode === m.id
@@ -216,7 +217,7 @@ export function Module6Lab() {
           onClick={() => switchMode(mode)}
           className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Atiestatīt punktus</span>
         </button>
       </div>
@@ -226,6 +227,8 @@ export function Module6Lab() {
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3">
           <svg
             viewBox="0 0 100 100"
+            role="img"
+            aria-label="Interaktīvs mašīnmācīšanās datu grafiks"
             onClick={handleSvgClick}
             className="mx-auto aspect-square w-full max-w-[410px] cursor-crosshair select-none rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)]"
           >
@@ -443,7 +446,7 @@ export function Module6Lab() {
                 onClick={autoFitLinear}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] hover:opacity-90"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Automātiski pielāgot (OLS)</span>
               </button>
             </div>
@@ -457,6 +460,7 @@ export function Module6Lab() {
               <div className="flex gap-2">
                 <button
                   type="button"
+                  aria-pressed={activeClass === 0}
                   onClick={() => setActiveClass(0)}
                   className={`flex-1 rounded-lg border py-2 text-xs font-medium ${
                     activeClass === 0
@@ -468,6 +472,7 @@ export function Module6Lab() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={activeClass === 1}
                   onClick={() => setActiveClass(1)}
                   className={`flex-1 rounded-lg border py-2 text-xs font-medium ${
                     activeClass === 1
@@ -527,7 +532,7 @@ export function Module6Lab() {
                 onClick={stepKMeans}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] hover:opacity-90"
               >
-                <StepForward className="h-3.5 w-3.5" />
+                <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Pārrēķināt centroīdus (1 solis)</span>
               </button>
             </div>
@@ -549,6 +554,7 @@ export function Module6Lab() {
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
+              aria-pressed={imputeNan}
               onClick={() => setImputeNan((v) => !v)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                 imputeNan
@@ -560,6 +566,7 @@ export function Module6Lab() {
             </button>
             <button
               type="button"
+              aria-pressed={normalize}
               onClick={() => setNormalize((v) => !v)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                 normalize
@@ -571,6 +578,7 @@ export function Module6Lab() {
             </button>
             <button
               type="button"
+              aria-pressed={oneHot}
               onClick={() => setOneHot((v) => !v)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                 oneHot

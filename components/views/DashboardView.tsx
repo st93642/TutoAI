@@ -54,13 +54,13 @@ export function DashboardView() {
 
       <section aria-labelledby="topics">
         <div className="mt-8 mb-5 flex items-center justify-between gap-2">
-          <h2 id="topics" className="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-[23px]">
+          <h2 id="topics" className="flex items-baseline gap-2.5 text-xl font-bold tracking-tight sm:text-[23px]">
             Mācību moduļi
-            <span className="rounded-lg bg-[var(--bg-subtle)] px-2.5 py-0.5 text-sm font-semibold text-[var(--text-muted)]">{totalModules}</span>
+            <span className="text-sm font-medium text-[var(--text-muted)] tabular-nums">· {totalModules}</span>
           </h2>
           <div className="flex gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1" role="group" aria-label="Moduļu izkārtojums">
-            <button type="button" className="icon-button size-9" aria-pressed={!list} aria-label="Režģis" title="Režģis" onClick={() => listMode.update(() => false)}><LayoutGrid size={17} /></button>
-            <button type="button" className="icon-button size-9" aria-pressed={list} aria-label="Saraksts" title="Saraksts" onClick={() => listMode.update(() => true)}><List size={19} /></button>
+            <button type="button" className="icon-button size-9" aria-pressed={!list} aria-label="Režģis" title="Režģis" onClick={() => listMode.update(() => false)}><LayoutGrid size={17} aria-hidden="true" /></button>
+            <button type="button" className="icon-button size-9" aria-pressed={list} aria-label="Saraksts" title="Saraksts" onClick={() => listMode.update(() => true)}><List size={19} aria-hidden="true" /></button>
           </div>
         </div>
 

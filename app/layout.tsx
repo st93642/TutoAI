@@ -27,19 +27,65 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
+function resolveMetadataBase(): URL | undefined {
+  const raw = process.env.APP_URL;
+  if (!raw) return undefined;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+const COURSE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: 'Mākslīgā intelekta pamati (TutoAI)',
   description:
-    'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 2D laboratorijām, 3D vizualizācijām un LV/EN terminu vārdnīcu.',
+    'Interaktīvs 9 moduļu mācību ceļvedis mākslīgā intelekta pamatos latviešu valodā ar 2D laboratorijām, 3D vizualizācijām, paškontroles testiem un LV/EN terminu vārdnīcu.',
+  inLanguage: 'lv',
+  educationalLevel: 'Beginner',
+  provider: {
+    '@type': 'Organization',
+    name: 'TutoAI',
+  },
+};
+
+export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
+  title: {
+    default: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
+    template: '%s · TutoAI',
+  },
+  description:
+    'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 9 moduļiem, 2D laboratorijām, 3D vizualizācijām un LV/EN terminu vārdnīcu.',
+  keywords: [
+    'mākslīgais intelekts',
+    'mašīnmācīšanās',
+    'neironu tīkli',
+    'MI pamati',
+    'interaktīvs kurss',
+    'TutoAI',
+  ],
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
     description:
       'Interaktīva mācību vide iesācējiem ar 9 moduļiem, 2D un 3D laboratorijām un LV/EN terminu vārdnīcu.',
+    siteName: 'TutoAI',
+    locale: 'lv_LV',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mākslīgā intelekta pamati',
+    title: 'Mākslīgā intelekta pamati · TutoAI',
     description:
       'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 2D un 3D vizualizācijām.',
   },
@@ -54,6 +100,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSE_JSON_LD) }}
+        />
       </head>
       <body suppressHydrationWarning className="min-h-screen antialiased">
         <ThemeProvider>

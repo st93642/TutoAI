@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Code2, Copy, Sigma } from 'lucide-react';
 
 interface CodeMathDrawerProps {
@@ -22,12 +22,20 @@ export function CodeMathDrawer({
 }: CodeMathDrawerProps) {
   const [tab, setTab] = useState<'math' | 'python'>('math');
   const [copyStatus, setCopyStatus] = useState<'ready' | 'copied' | 'failed'>('ready');
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(pythonCode);
       setCopyStatus('copied');
-      setTimeout(() => setCopyStatus('ready'), 1800);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopyStatus('ready'), 1800);
     } catch {
       setCopyStatus('failed');
     }
@@ -117,9 +125,9 @@ export function CodeMathDrawer({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
                 >
-                  {copyStatus === 'copied' ? <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copyStatus === 'copied' ? <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{copyStatus === 'copied' ? 'Nokopēts' : 'Kopēt kodu'}</span>
                 </button>
               </div>

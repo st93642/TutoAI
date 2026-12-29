@@ -50,20 +50,31 @@ export function Module4Lab() {
           Ātrie scenāriji (100 cilvēki vai 100 e-pasti):
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => {
-                setBaseRate(p.baseRate);
-                setSensitivity(p.sensitivity);
-                setFalsePos(p.falsePos);
-              }}
-              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
-            >
-              {p.label}
-            </button>
-          ))}
+          {PRESETS.map((p) => {
+            const isActive =
+              baseRate === p.baseRate &&
+              sensitivity === p.sensitivity &&
+              falsePos === p.falsePos;
+            return (
+              <button
+                key={p.label}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  setBaseRate(p.baseRate);
+                  setSensitivity(p.sensitivity);
+                  setFalsePos(p.falsePos);
+                }}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                }`}
+              >
+                {p.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

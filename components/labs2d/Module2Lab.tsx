@@ -286,6 +286,7 @@ export function Module2Lab({
             <button
               key={item.id}
               type="button"
+              aria-pressed={algo === item.id}
               onClick={() => setAlgo(item.id)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 algo === item.id
@@ -309,6 +310,7 @@ export function Module2Lab({
             <button
               key={t.id}
               type="button"
+              aria-pressed={tool === t.id}
               onClick={() => setTool(t.id)}
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 tool === t.id
@@ -349,13 +351,26 @@ export function Module2Lab({
                 else if (isVisited) cellStyle = 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]';
                 else if (isFrontier) cellStyle = 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]';
 
+                const cellState = isStart
+                  ? 'Sākums'
+                  : isGoal
+                  ? 'Mērķis'
+                  : isWall
+                  ? 'Siena'
+                  : isPath
+                  ? 'Atrastais ceļš'
+                  : isVisited
+                  ? 'Apmeklēta'
+                  : 'Brīva';
+
                 return (
                   <button
                     key={k}
                     type="button"
                     onClick={() => handleCellClick(r, c)}
                     className={`aspect-square min-h-6 w-full rounded text-[11px] font-mono transition-colors ${cellStyle}`}
-                    title={`Šūna (${r}, ${c})`}
+                    title={`Šūna (${r + 1}, ${c + 1}) — ${cellState}`}
+                    aria-label={`Rinda ${r + 1}, kolonna ${c + 1}: ${cellState}`}
                   >
                     {isStart ? 'S' : isGoal ? 'M' : isPath ? '•' : ''}
                   </button>
@@ -417,7 +432,7 @@ export function Module2Lab({
                 }}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] transition-opacity hover:opacity-90"
               >
-                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {playing ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
                 <span>{playing ? 'Pauze' : 'Atskaņot'}</span>
               </button>
               <button
@@ -426,11 +441,12 @@ export function Module2Lab({
                   setPlaying(false);
                   setStepIndex((i) => Math.min(i + 1, steps.length - 1));
                 }}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-45"
                 title="Solis uz priekšu"
+                aria-label="Solis uz priekšu"
                 disabled={stepIndex === steps.length - 1}
               >
-                <StepForward className="h-3.5 w-3.5" />
+                <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
             <button
@@ -438,7 +454,7 @@ export function Module2Lab({
               onClick={resetMaze}
               className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Atiestatīt labirintu</span>
             </button>
           </div>
@@ -481,6 +497,7 @@ export function Module2Lab({
                 <button
                   key={branch.moveLabel}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setActiveBranch(idx)}
                   className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
                     active

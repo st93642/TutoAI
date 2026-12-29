@@ -129,9 +129,9 @@ export function Module9Lab() {
               }`}
             >
               {metrics.gap > 12 ? (
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-error)]" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-error)]" aria-hidden="true" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-secondary)]" aria-hidden="true" />
               )}
               <span>
                 {metrics.gap > 12
@@ -205,6 +205,7 @@ export function Module9Lab() {
               <button
                 key={d.id}
                 type="button"
+                aria-pressed={activeDomain === d.id}
                 onClick={() => setActiveDomain(d.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   activeDomain === d.id
@@ -212,7 +213,7 @@ export function Module9Lab() {
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{d.title}</span>
               </button>
             );

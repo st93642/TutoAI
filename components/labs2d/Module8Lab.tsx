@@ -100,6 +100,7 @@ export function Module8Lab() {
               <button
                 key={s.label}
                 type="button"
+                aria-pressed={activeSampleIdx === idx && text === s.text}
                 onClick={() => {
                   setText(s.text);
                   setActiveSampleIdx(idx);
@@ -121,7 +122,7 @@ export function Module8Lab() {
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+          className="form-field bg-[var(--bg-page)] text-[var(--text-primary)]"
           placeholder="Ierakstiet teikumu..."
         />
       </div>
@@ -234,6 +235,7 @@ export function Module8Lab() {
               <button
                 key={`src-${idx}`}
                 type="button"
+                aria-pressed={hoveredAlign === idx}
                 onMouseEnter={() => setHoveredAlign(idx)}
                 onMouseLeave={() => setHoveredAlign(null)}
                 onFocus={() => setHoveredAlign(idx)}

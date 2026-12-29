@@ -53,8 +53,8 @@ export function SettingsDrawer({ onClose }: { onClose: () => void }) {
             <div className="mt-4 rounded-xl bg-[var(--accent-error-soft)] p-4">
               <p role="alert" className="text-sm">Vai dzēst visu moduļu progresu, rezultātus un piezīmes? Šo darbību nevar atsaukt.</p>
               <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" className="rounded-lg bg-[var(--bg-surface)] px-4 py-2" onClick={() => setConfirm(false)}>Atcelt</button>
-                <button type="button" className="rounded-lg bg-red-700 px-4 py-2 text-white" onClick={() => { resetAllProgress(); setConfirm(false); }}>Dzēst visu</button>
+                <button type="button" className="min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" onClick={() => setConfirm(false)}>Atcelt</button>
+                <button type="button" className="min-h-10 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800" onClick={() => { resetAllProgress(); setConfirm(false); }}>Dzēst visu</button>
               </div>
             </div>
           ) : (

@@ -45,7 +45,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </Link>
         ))}
 
-        <div className="mt-5 mb-2 border-t border-[var(--border-hairline)] px-3 pt-6 text-[11px] font-bold tracking-[0.13em] text-[var(--text-muted)] uppercase">
+        <div className="mt-5 mb-2 border-t border-[var(--border-hairline)] px-3 pt-6 text-xs font-semibold tracking-normal text-[var(--text-muted)]">
           Kursa moduļi
         </div>
         {CURRICULUM_MODULES.map((lesson) => {
@@ -72,7 +72,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           Kursa progress
           <span className="text-[var(--accent-primary)] tabular-nums">{progressPercent}%</span>
         </div>
-        <div role="progressbar" aria-label="Kursa progress" aria-valuenow={progressPercent}
+        <div role="progressbar" aria-label="Kursa progress" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}
           className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div className="h-full rounded-full bg-[var(--accent-primary)] transition-[width]" style={{ width: `${progressPercent}%` }} />
         </div>
@@ -105,18 +105,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-[var(--bar-height)] items-center gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 sm:px-6 lg:px-8 no-print">
           <button type="button" className="icon-button lg:hidden" aria-label="Atvērt navigāciju" aria-haspopup="dialog" onClick={() => setDrawer('navigation')}>
-            <Menu size={21} />
+            <Menu size={21} aria-hidden="true" />
           </button>
           <div className={collapsed ? 'flex' : 'flex lg:hidden'}><Brand /></div>
           <button type="button" onClick={() => setCollapsed(!collapsed)}
-            aria-expanded={!collapsed} title={collapsed ? 'Rādīt satura rādītāju' : 'Sakļaut joslu'}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Rādīt satura rādītāju' : 'Sakļaut joslu'}
+            title={collapsed ? 'Rādīt satura rādītāju' : 'Sakļaut joslu'}
             className="icon-button hidden lg:inline-flex">
-            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+            {collapsed ? <PanelLeftOpen size={19} aria-hidden="true" /> : <PanelLeftClose size={19} aria-hidden="true" />}
           </button>
           <div className="ml-1 hidden min-w-0 items-center gap-2 border-l border-[var(--border-hairline)] pl-5 text-[15px] font-semibold lg:flex">
             {active ? <>
               <Link href="/" className="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">Pārskats</Link>
-              <ChevronRight className="shrink-0 text-[var(--text-muted)]" size={15} />
+              <ChevronRight className="shrink-0 text-[var(--text-muted)]" size={15} aria-hidden="true" />
               <span className="truncate">{active.id}. modulis</span>
             </> : pathname === '/vardnica' ? 'Vārdnīca' : 'Kursa pārskats'}
           </div>
@@ -124,14 +126,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
             <button type="button" className="icon-button" aria-label={isDark ? 'Gaišā tēma' : 'Tumšā tēma'} title={isDark ? 'Gaišā tēma' : 'Tumšā tēma'}
               onClick={() => setPreference(isDark ? 'light' : 'dark')}>
-              {isDark ? <Sun size={20} /> : <Moon size={19} />}
+              {isDark ? <Sun size={20} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             </button>
             <button type="button" className="icon-button" aria-label="Iestatījumi" aria-haspopup="dialog" title="Iestatījumi" onClick={() => setDrawer('settings')}>
-              <Settings2 size={20} />
+              <Settings2 size={20} aria-hidden="true" />
             </button>
             <button type="button" aria-label="Studiju ceļvedis" aria-haspopup="dialog" onClick={() => setDrawer('guide')}
-              className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary-soft)] px-2.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:bg-[var(--bg-subtle)] sm:ml-3 sm:px-4">
-              <BookOpen size={18} /><span className="hidden sm:inline">Studiju ceļvedis</span>
+              className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary-soft)] px-2.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 sm:ml-3 sm:px-4">
+              <BookOpen size={18} aria-hidden="true" /><span className="hidden sm:inline">Studiju ceļvedis</span>
             </button>
           </div>
         </header>

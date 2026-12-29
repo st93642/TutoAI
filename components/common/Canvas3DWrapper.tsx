@@ -28,17 +28,16 @@ export interface SceneController {
 
 export type SceneBuilder = (ctx: SceneBuildContext) => SceneController;
 
-export function createLabelSprite(
-  text: string,
-  options?: {
-    bg?: string;
-    color?: string;
-    border?: string;
-    fontSize?: number;
-    scale?: number;
-    maxWidth?: number;
-  }
-): THREE.Sprite {
+interface LabelSpriteOptions {
+  bg?: string;
+  color?: string;
+  border?: string;
+  fontSize?: number;
+  scale?: number;
+  maxWidth?: number;
+}
+
+function drawLabelCanvas(text: string, options?: LabelSpriteOptions): HTMLCanvasElement {
   const fontSize = options?.fontSize ?? 28;
   const paddingX = 20;
   const paddingY = 12;
@@ -57,8 +56,8 @@ export function createLabelSprite(
   ctx.textBaseline = 'middle';
 
   const r = 12;
-  ctx.fillStyle = options?.bg ?? 'rgba(255, 255, 255, 0.94)';
-  ctx.strokeStyle = options?.border ?? 'rgba(28, 36, 43, 0.16)';
+  ctx.fillStyle = options?.bg ?? 'rgba(255, 255, 255, 0.95)';
+  ctx.strokeStyle = options?.border ?? 'rgba(24, 28, 53, 0.16)';
   ctx.lineWidth = 2;
 
   ctx.beginPath();
@@ -75,9 +74,16 @@ export function createLabelSprite(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = options?.color ?? '#1C242B';
+  ctx.fillStyle = options?.color ?? '#181c35';
   ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+  return canvas;
+}
 
+export function createLabelSprite(
+  text: string,
+  options?: LabelSpriteOptions
+): THREE.Sprite {
+  const canvas = drawLabelCanvas(text, options);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -92,7 +98,47 @@ export function createLabelSprite(
   const sprite = new THREE.Sprite(material);
   const scaleFactor = options?.scale ?? 0.0085;
   sprite.scale.set(canvas.width * scaleFactor, canvas.height * scaleFactor, 1);
+  sprite.userData.labelMeta = {
+    text,
+    fontSize: options?.fontSize,
+    scale: scaleFactor,
+    border: options?.border,
+    isMuted: options?.color === '#52606D' || options?.color === '#94A3B8' || options?.color === '#59627a' || options?.color === '#b1b8cf',
+  };
   return sprite;
+}
+
+function refreshSceneLabels(scene: THREE.Scene, palette: ScenePalette) {
+  scene.traverse((obj) => {
+    if (!(obj instanceof THREE.Sprite) || !obj.userData.labelMeta) return;
+    const meta = obj.userData.labelMeta as {
+      text: string;
+      fontSize?: number;
+      scale: number;
+      border?: string;
+      isMuted?: boolean;
+    };
+    const isNeutralBorder =
+      !meta.border ||
+      meta.border === '#E3E7E2' ||
+      meta.border === '#283342' ||
+      meta.border === '#e4e6f0' ||
+      meta.border === '#343854';
+    const canvas = drawLabelCanvas(meta.text, {
+      bg: palette.isDark ? 'rgba(25, 28, 48, 0.94)' : 'rgba(255, 255, 255, 0.95)',
+      color: meta.isMuted ? palette.muted : palette.text,
+      border: isNeutralBorder ? palette.border : meta.border,
+      fontSize: meta.fontSize,
+    });
+    const nextTex = new THREE.CanvasTexture(canvas);
+    nextTex.colorSpace = THREE.SRGBColorSpace;
+    nextTex.needsUpdate = true;
+    const oldTex = obj.material.map;
+    obj.material.map = nextTex;
+    obj.material.needsUpdate = true;
+    oldTex?.dispose();
+    obj.scale.set(canvas.width * meta.scale, canvas.height * meta.scale, 1);
+  });
 }
 
 export function createRadialShadowTexture(isDark: boolean): THREE.CanvasTexture {
@@ -251,6 +297,7 @@ function Canvas3DInner({
       scene.fog.color.copy(bgCol);
     }
     controllerRef.current?.onThemeChange?.(palette);
+    refreshSceneLabels(scene, palette);
     requestRenderRef.current?.();
   }, [palette]);
 
@@ -587,16 +634,16 @@ function Canvas3DInner({
       <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border-hairline)] p-3">
         {dockControls && (
           <button type="button" className="scene-action" aria-expanded={dockOpen} onClick={() => setDockOpen(!dockOpen)}>
-            {dockOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            {dockOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
             {dockOpen ? 'Paslēpt vadību' : 'Rādīt vadību'}
           </button>
         )}
         <button type="button" className="scene-action" onClick={() => setPlayState({ reduced: reducedMotion, playing: !isPlaying })}>
-          {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+          {isPlaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
           {isPlaying ? 'Pauze' : 'Atskaņot'}
         </button>
         <button type="button" className="scene-action" onClick={() => resetCamFnRef.current?.()}>
-          <RotateCcw size={15} /> Atiestatīt skatu
+          <RotateCcw size={15} aria-hidden="true" /> Atiestatīt skatu
         </button>
         {dockOpen && dockControls && (
           <div className="order-first flex w-full flex-wrap justify-center [&>div]:flex-wrap [&>div]:justify-center [&_button]:min-h-9">

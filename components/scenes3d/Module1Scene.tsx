@@ -92,12 +92,12 @@ export function Module1Scene() {
     pedestalGroup.add(shadowPlane);
 
     const baseMat = new THREE.MeshStandardMaterial({
-      color: palette.isDark ? '#1E2734' : '#E3E7E2',
+      color: palette.isDark ? '#252941' : '#e4e6f0',
       roughness: 0.72,
       metalness: 0.15,
     });
     const trimMat = new THREE.MeshStandardMaterial({
-      color: palette.isDark ? '#63B3ED' : '#2B6CB0',
+      color: palette.isDark ? '#b4a7ff' : '#5a43d9',
       roughness: 0.25,
       metalness: 0.75,
     });
@@ -196,13 +196,20 @@ export function Module1Scene() {
       orbitGroups.push(orbit);
 
       const label = createLabelSprite(layer.name, {
-        bg: palette.isDark ? 'rgba(23, 30, 40, 0.92)' : 'rgba(255, 255, 255, 0.94)',
+        bg: palette.isDark ? 'rgba(25, 28, 48, 0.94)' : 'rgba(255, 255, 255, 0.95)',
         color: palette.text,
         border: hex,
-        fontSize: 26,
-        scale: 0.0085,
+        fontSize: 24,
+        scale: 0.008,
       });
-      label.position.set(layer.radius * 0.68, layer.radius * 0.72 + 0.15, 0);
+      const labelOffsets: [number, number, number][] = [
+        [-2.05, 2.35, 0.45],
+        [2.1, 1.55, 0.35],
+        [-1.65, 0.45, 0.8],
+        [1.55, -0.55, 0.75],
+      ];
+      const [lx, ly, lz] = labelOffsets[idx];
+      label.position.set(lx, ly, lz);
       rootGroup.add(label);
       labelSprites.push(label);
     });
@@ -242,8 +249,8 @@ export function Module1Scene() {
         rootGroup.position.y = 0.25 + Math.sin(elapsed * 0.9) * 0.06;
       },
       onThemeChange: (nextPalette) => {
-        baseMat.color.set(nextPalette.isDark ? '#1E2734' : '#E3E7E2');
-        trimMat.color.set(nextPalette.isDark ? '#63B3ED' : '#2B6CB0');
+        baseMat.color.set(nextPalette.isDark ? '#252941' : '#e4e6f0');
+        trimMat.color.set(nextPalette.isDark ? '#b4a7ff' : '#5a43d9');
         LAYERS.forEach((layer, idx) => {
           const hex = nextPalette.isDark ? layer.colorDark : layer.colorLight;
           (shellMeshes[idx].material as THREE.MeshPhysicalMaterial).color.set(hex);
@@ -284,6 +291,7 @@ export function Module1Scene() {
               <button
                 key={layer.id}
                 type="button"
+                aria-pressed={selectedLayer === layer.id}
                 onClick={() => selectLayer(layer.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedLayer === layer.id

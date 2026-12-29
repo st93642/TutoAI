@@ -145,6 +145,7 @@ export function Module1Lab() {
             <button
               key={m.year}
               type="button"
+              aria-pressed={idx === activeIdx}
               onClick={() => setActiveIdx(idx)}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap ${
                 idx === activeIdx
@@ -205,7 +206,7 @@ export function Module1Lab() {
                 onClick={() => setAnswers({})}
                 className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>Sākt no jauna</span>
               </button>
             )}
@@ -231,6 +232,7 @@ export function Module1Lab() {
                 <div className="mt-3 flex gap-2">
                   <button
                     type="button"
+                    aria-pressed={picked === 'weak'}
                     onClick={() => setAnswers((prev) => ({ ...prev, [item.id]: 'weak' }))}
                     className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                       picked === 'weak'
@@ -244,6 +246,7 @@ export function Module1Lab() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={picked === 'strong'}
                     onClick={() => setAnswers((prev) => ({ ...prev, [item.id]: 'strong' }))}
                     className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                       picked === 'strong'
@@ -266,9 +269,9 @@ export function Module1Lab() {
                     }`}
                   >
                     {isCorrect ? (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" aria-hidden="true" />
                     ) : (
-                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-error)]" />
+                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-error)]" aria-hidden="true" />
                     )}
                     <span>{item.reason}</span>
                   </div>

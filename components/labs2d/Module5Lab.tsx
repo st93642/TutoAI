@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Fan, GitBranch } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { weightedEntropy } from '@/lib/decision-tree';
 
 export function computeFuzzyFanSpeed(temp: number, humidity: number): {
@@ -77,6 +78,7 @@ export function Module5Lab({
   onTempChange,
   onHumidityChange,
 }: Module5LabProps) {
+  const { reducedMotion } = useTheme();
   const [treeStep, setTreeStep] = useState(0);
   const fuzzy = useMemo(() => computeFuzzyFanSpeed(temp, humidity), [temp, humidity]);
 
@@ -229,11 +231,15 @@ export function Module5Lab({
             <div className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
               <div
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
-                style={{
-                  animation: `spin ${Math.max(0.35, 3.2 - (fuzzy.fanSpeed / 100) * 2.8)}s linear infinite`,
-                }}
+                style={
+                  reducedMotion
+                    ? undefined
+                    : {
+                        animation: `spin ${Math.max(0.35, 3.2 - (fuzzy.fanSpeed / 100) * 2.8)}s linear infinite`,
+                      }
+                }
               >
-                <Fan className="h-6 w-6" />
+                <Fan className="h-6 w-6" aria-hidden="true" />
               </div>
               <div>
                 <p className="text-[11px] text-[var(--text-muted)]">Ventilatora jauda</p>
@@ -250,7 +256,7 @@ export function Module5Lab({
       <div className="border-t border-[var(--border-hairline)] pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-[var(--accent-secondary)]" />
+            <GitBranch className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
             <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
               B. Lēmumu koka (ID3 / C4.5) šķelšana pēc entropijas
             </h3>
@@ -260,6 +266,7 @@ export function Module5Lab({
               <button
                 key={st.title}
                 type="button"
+                aria-pressed={idx === treeStep}
                 onClick={() => setTreeStep(idx)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   idx === treeStep

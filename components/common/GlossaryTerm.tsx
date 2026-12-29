@@ -85,7 +85,7 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
           ref={tooltipRef}
           id={tooltipId}
           role="tooltip"
-          className="absolute z-20 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
+          className="absolute z-40 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
         >
           <span className="block font-display text-sm font-semibold text-[var(--text-primary)]">
             {entry.lv}

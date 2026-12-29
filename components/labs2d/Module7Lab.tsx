@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, RotateCcw, StepForward } from 'lucide-react';
 
 function sigmoid(x: number) {
@@ -56,6 +56,15 @@ export function Module7Lab() {
   const [wOut2, setWOut2] = useState(0.4);
   const [backpropFlash, setBackpropFlash] = useState(false);
   const [trainSteps, setTrainSteps] = useState(0);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   const target = 0.9;
   const h1 = sigmoid(x1 * w1 + x2 * w2);
@@ -79,7 +88,13 @@ export function Module7Lab() {
     setW4(w4 + lr * dH2 * x2);
     setTrainSteps((s) => s + 1);
     setBackpropFlash(true);
-    window.setTimeout(() => setBackpropFlash(false), 650);
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(() => {
+      setBackpropFlash(false);
+      flashTimerRef.current = null;
+    }, 650);
   };
 
   // CNN state
@@ -126,6 +141,7 @@ export function Module7Lab() {
           <button
             key={t.id}
             type="button"
+            aria-pressed={subTab === t.id}
             onClick={() => setSubTab(t.id)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               subTab === t.id
@@ -293,6 +309,7 @@ export function Module7Lab() {
                 <button
                   key={k}
                   type="button"
+                  aria-pressed={kernelType === k}
                   onClick={() => setKernelType(k)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                     kernelType === k
@@ -309,7 +326,7 @@ export function Module7Lab() {
               onClick={() => setSlideIdx((i) => (i + 1) % 9)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent-primary)]"
             >
-              <StepForward className="h-3.5 w-3.5" />
+              <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Bīdīt 3×3 logu ({slideIdx + 1}/9)</span>
             </button>
           </div>
@@ -329,6 +346,8 @@ export function Module7Lab() {
                       <button
                         key={`${r}-${c}`}
                         type="button"
+                        aria-pressed={Boolean(val)}
+                        aria-label={`Pikselis (${r + 1}, ${c + 1}): ${val}`}
                         onClick={() =>
                           setPixels((prev) =>
                             prev.map((pr, ri) =>
@@ -380,6 +399,8 @@ export function Module7Lab() {
                       <button
                         key={`f-${r}-${c}`}
                         type="button"
+                        aria-pressed={active}
+                        aria-label={`Pazīmju kartes pozīcija (${r + 1}, ${c + 1}): vērtība ${val}`}
                         onClick={() => setSlideIdx(r * 3 + c)}
                         className={`flex aspect-square items-center justify-center rounded font-mono text-sm font-bold ${
                           Math.abs(val) >= 2
@@ -412,6 +433,7 @@ export function Module7Lab() {
               <button
                 key={item.word}
                 type="button"
+                aria-pressed={idx === lstmStep}
                 onClick={() => setLstmStep(idx)}
                 className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                   idx === lstmStep
