@@ -272,7 +272,7 @@ export function Module2Scene({ mode: externalMode }: { mode?: 'astar' | 'bfs' })
             onClick={() => switchMode('astar')}
             className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               mode === 'astar'
-                ? 'bg-[var(--accent-primary)] text-white'
+                ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                 : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
             }`}
           >
@@ -283,7 +283,7 @@ export function Module2Scene({ mode: externalMode }: { mode?: 'astar' | 'bfs' })
             onClick={() => switchMode('bfs')}
             className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               mode === 'bfs'
-                ? 'bg-[var(--accent-secondary)] text-white'
+                ? 'bg-[var(--accent-secondary)] text-[var(--on-accent-primary)]'
                 : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
             }`}
           >

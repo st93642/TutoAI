@@ -37,13 +37,12 @@ function guessPosTag(token: string): { tag: string; colorVar: string } {
   if (/^[!?,.;:]+$/.test(token)) return { tag: 'Pieturz.', colorVar: 'var(--text-muted)' };
   const lower = token.toLowerCase();
   if (
-    /(ties|ā|ī|ē|s|t)$/.test(lower) &&
     ['palīdz', 'mācīties', 'strādā', 'rada', 'understand', 'works', 'helps', 'learn', 'causes', 'ir', 'mācās'].includes(lower)
   ) {
     return { tag: 'Darb.v.', colorVar: 'var(--accent-secondary)' };
   }
   if (
-    ['gudrs', 'jaunā', 'ātri', 'brīnišķīgi', 'modern', 'natural', 'smart', 'amazingly', 'well', 'fast', 'dažreiz'].includes(lower)
+    ['gudrs', 'jaunā', 'ātri', 'brīnišķīgi', 'modern', 'neural', 'natural', 'smart', 'amazingly', 'well', 'fast', 'dažreiz'].includes(lower)
   ) {
     return { tag: 'Īp./Apst.v.', colorVar: 'var(--accent-warm)' };
   }
@@ -89,7 +88,7 @@ export function Module8Lab() {
   const sampleSrcTokens = sample.text.match(/[\p{L}\p{N}]+|[!?,.;:]/gu) ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 wrap-anywhere">
       {/* Input + Presets */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -107,7 +106,7 @@ export function Module8Lab() {
                 }}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   activeSampleIdx === idx && text === s.text
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                 }`}
               >
@@ -153,6 +152,7 @@ export function Module8Lab() {
           <span className="block text-xs font-semibold text-[var(--text-primary)]">
             2. Vārdšķiru marķēšana (POS Tagging)
           </span>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">Vienkāršots piemērs. Nezināmi vārdi tiek atzīmēti kā lietvārdi.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {analysis.tokens.map((t) => (
               <div
@@ -221,8 +221,13 @@ export function Module8Lab() {
       {/* Stage 4: Attention-Style Translation Alignment */}
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
         <p className="text-xs font-semibold text-[var(--text-primary)]">
-          4. Mašīntulkošanas uzmanības sasaiste (uzvediet kursoru uz vārda)
+          4. Vārdu atbilstība tulkojumā (izvēlieties vārdu)
         </p>
+        {text !== sample.text && (
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
+            Tulkojums ir pieejams tikai paraugiem. Zemāk redzams pēdējais izvēlētais paraugs.
+          </p>
+        )}
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-2">
             {sampleSrcTokens.map((w, idx) => (
@@ -232,9 +237,11 @@ export function Module8Lab() {
                 onMouseEnter={() => setHoveredAlign(idx)}
                 onMouseLeave={() => setHoveredAlign(null)}
                 onFocus={() => setHoveredAlign(idx)}
+                onClick={() => setHoveredAlign(idx)}
+                onBlur={() => setHoveredAlign(null)}
                 className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   hoveredAlign === idx
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 }`}
               >
@@ -251,7 +258,7 @@ export function Module8Lab() {
                   key={`tgt-${idx}`}
                   className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                     linked
-                      ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary)] text-white'
+                      ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary)] text-[var(--on-accent-primary)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
                   }`}
                 >

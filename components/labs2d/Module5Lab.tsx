@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Fan, GitBranch } from 'lucide-react';
+import { weightedEntropy } from '@/lib/decision-tree';
 
 export function computeFuzzyFanSpeed(temp: number, humidity: number): {
   muCold: number;
@@ -32,8 +33,6 @@ export function computeFuzzyFanSpeed(temp: number, humidity: number): {
 
 interface TreeStep {
   title: string;
-  entropy: string;
-  infoGain: string;
   description: string;
   groups: { label: string; yes: number; no: number; pure?: boolean }[];
 }
@@ -41,15 +40,11 @@ interface TreeStep {
 const TREE_STEPS: TreeStep[] = [
   {
     title: '0. Sakne: Visi 8 brīvdienu dati',
-    entropy: '1.00',
-    infoGain: '—',
     description: 'Sākumā mums ir 4 dienas “Spēlēt ārā” (Jā) un 4 dienas “Palikt mājās” (Nē) — maksimāla neskaidrība.',
     groups: [{ label: 'Visi 8 paraugi', yes: 4, no: 4 }],
   },
   {
     title: '1. Šķelšana pēc “Laikapstākļi” (lielākais ieguvums)',
-    entropy: '0.50',
-    infoGain: '+0.50',
     description: '“Saulains” jau ir pilnīgi tīra lapa (3 Jā, 0 Nē)! “Lietains” joprojām ir sajaukts, tādēļ šķelsim to tālāk.',
     groups: [
       { label: 'Saulains → JĀ', yes: 3, no: 0, pure: true },
@@ -59,8 +54,6 @@ const TREE_STEPS: TreeStep[] = [
   },
   {
     title: '2. Šķelšana “Lietains” pēc “Vējš” → Tīras lapas!',
-    entropy: '0.00',
-    infoGain: '+0.50',
     description: 'Visas lapas sasniedz entropiju 0.00 — lēmumu koks ir pilnībā gatavs bez kļūdām.',
     groups: [
       { label: 'Saulains → JĀ', yes: 3, no: 0, pure: true },
@@ -91,6 +84,8 @@ export function Module5Lab({
   const mapX = (t: number) => 20 + ((t - 10) / 28) * 340;
   const cursorX = mapX(temp);
   const currentStep = TREE_STEPS[treeStep];
+  const entropy = weightedEntropy(currentStep.groups);
+  const gain = treeStep > 0 ? weightedEntropy(TREE_STEPS[treeStep - 1].groups) - entropy : null;
 
   return (
     <div className="space-y-8">
@@ -268,7 +263,7 @@ export function Module5Lab({
                 onClick={() => setTreeStep(idx)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   idx === treeStep
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                 }`}
               >
@@ -283,12 +278,12 @@ export function Module5Lab({
             <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
               {currentStep.title}
             </p>
-            <div className="flex gap-4 font-mono text-xs tabular-nums">
+            <div className="flex flex-wrap gap-4 font-mono text-xs tabular-nums">
               <span className="text-[var(--text-muted)]">
-                Entropija H: <strong className="text-[var(--text-primary)]">{currentStep.entropy}</strong>
+                Svērtā entropija H: <strong className="text-[var(--text-primary)]">{entropy.toFixed(2)}</strong>
               </span>
               <span className="text-[var(--accent-secondary)]">
-                Ieguvums: <strong>{currentStep.infoGain}</strong>
+                Ieguvums: <strong>{gain === null ? '—' : `+${gain.toFixed(2)}`}</strong>
               </span>
             </div>
           </div>
@@ -309,7 +304,7 @@ export function Module5Lab({
                   {Array.from({ length: g.yes }).map((_, i) => (
                     <span
                       key={`y-${i}`}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-secondary)] font-mono text-[10px] font-bold text-white"
+                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-secondary)] font-mono text-[10px] font-bold text-[var(--on-accent-primary)]"
                     >
                       J
                     </span>
@@ -317,7 +312,7 @@ export function Module5Lab({
                   {Array.from({ length: g.no }).map((_, i) => (
                     <span
                       key={`n-${i}`}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-warm)] font-mono text-[10px] font-bold text-white"
+                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-warm)] font-mono text-[10px] font-bold text-[var(--on-accent-primary)]"
                     >
                       N
                     </span>

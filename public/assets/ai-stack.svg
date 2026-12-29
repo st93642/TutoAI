@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 360" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".95" y2=".6">
+      <stop stop-color="#f8fbff"/><stop offset=".5" stop-color="#c1c5ff"/><stop offset="1" stop-color="#eaeaff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#a7a4fd"/><stop offset=".04" stop-color="#c1c3ff"/><stop offset=".45" stop-color="#e1e4ff"/>
+      <stop offset=".505" stop-color="#b3aafa"/><stop offset=".53" stop-color="#8f80f6"/><stop offset=".96" stop-color="#7662e3"/><stop offset="1" stop-color="#aca2ff"/>
+    </linearGradient>
+    <linearGradient id="chip" x1=".1" y1=".1" x2=".85" y2=".95">
+      <stop stop-color="#998bff"/><stop offset=".36" stop-color="#7861ff"/><stop offset=".65" stop-color="#5a3cf5"/><stop offset="1" stop-color="#4727d4"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#5540dd"/><stop offset=".05" stop-color="#7359ff"/><stop offset=".44" stop-color="#654afb"/>
+      <stop offset=".5" stop-color="#846eff"/><stop offset=".55" stop-color="#482bc6"/><stop offset=".94" stop-color="#3621af"/><stop offset="1" stop-color="#6448ee"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#492bd3" stop-opacity=".5"/><stop offset="1" stop-color="#5a45fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bead" cx=".28" cy=".2" r=".85">
+      <stop stop-color="#f0ebff"/><stop offset=".28" stop-color="#b6a5ff"/><stop offset=".75" stop-color="#684af6"/><stop offset="1" stop-color="#4326ac"/>
+    </radialGradient>
+    <filter id="blur" x="-.4" y="-.4" width="1.8" height="1.8"><feGaussianBlur stdDeviation="9"/></filter>
+    <mask id="mask"><path fill="url(#fade)" d="M0 0h620v360H0z"/></mask>
+    <pattern id="grid" width="80" height="44" patternUnits="userSpaceOnUse">
+      <path d="M0 0 80 44M0 44 80 0" stroke="#958aef" stroke-opacity=".22" stroke-width=".8"/>
+      <circle cx="40" cy="22" r="1.8" fill="#9487de" fill-opacity=".4"/>
+    </pattern>
+    <path id="face" d="M-125 -9 -16 -68Q0 -77 16 -68L125 -9Q141 0 125 9L16 68Q0 77 -16 68L-125 9Q-141 0 -125 -9Z"/>
+    <path id="side" d="M-133 0V17Q-133 22 -125 26L-16 85Q0 94 16 85L125 26Q133 22 133 17V0Z"/>
+    <g id="plate">
+      <use href="#side" fill="url(#edge)" stroke="#d4cdff"/>
+      <use href="#face" fill="url(#glass)" stroke="white" stroke-width="2"/>
+      <use href="#face" transform="scale(.9)" fill="#b2b1ff" stroke="#fff" stroke-width="1.5"/>
+      <use href="#face" transform="scale(.76)" fill="#5842fb" opacity=".8" filter="url(#blur)"/>
+      <path d="m-114 21 25 13m4 2 6 3M85 36l25-13" stroke="white" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="cube" stroke-linejoin="round" stroke-width="1.2">
+      <path d="M0 0 -23 -13 0 -26 23 -13Z" fill="url(#glass)" stroke="white"/>
+      <path d="M0 0 23 -13V13L0 26Z" fill="url(#chip)" stroke="#ae9fff"/>
+      <path d="M0 0 -23 -13V13L0 26Z" fill="url(#edge)" stroke="#f4edff"/>
+    </g>
+    <g id="node">
+      <circle r="7" fill="#e1dfff" stroke="#9284f5" stroke-width="1.5"/>
+      <circle r="3" fill="#795bee"/>
+    </g>
+    <path id="spark" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="white"/>
+  </defs>
+
+  <g mask="url(#mask)">
+    <path d="M0 0h620v360H0z" fill="url(#grid)"/>
+    <g stroke="#9484fe" stroke-width="1.5" opacity=".72">
+      <path d="m315 158-130-71H92L0 37m269 127-73-40h-70M333 186l-15-9H169L0 84m281 107-78 43h-81L0 301"/>
+      <path d="m318 224-144 79H52m310-88-118 65v36l-80 44m137-140-79 43h-40M377 172l139-76h43l82-45M437 179l79-43h104"/>
+      <path d="m412 199 97-53h46l65 36M409 175l103 57h108m-204-43 98 54v31l106 58M399 220l82 45v33l125 69M364 241l72 40v27l94 52"/>
+      <path d="m352 118 130-72V0M304 125l-46-25V58L152 0m207 142-72-40V58L181 0"/>
+    </g>
+    <g stroke="white" stroke-width="2" opacity=".86">
+      <path d="M90 251h97l79-44m157-16 121 66h76M91 141h90l79 44M363 143 474 82h35l114-62"/>
+    </g>
+    <use href="#node" x="125" y="124"/><use href="#node" x="171" y="303"/>
+    <use href="#node" x="182" y="263"/><use href="#node" x="287" y="58"/>
+    <use href="#node" x="559" y="96"/><use href="#node" x="544" y="257"/>
+    <use href="#node" x="481" y="298"/><use href="#node" x="516" y="136"/>
+  </g>
+
+  <g transform="translate(367 121)">
+    <ellipse cy="119" rx="204" ry="102" fill="url(#shadow)"/>
+    <use href="#face" y="130" fill="#4327be" opacity=".28" filter="url(#blur)"/>
+    <use href="#plate" y="95"/>
+    <use href="#face" transform="translate(0 82) scale(.83)" fill="url(#rim)" stroke="#a9a0ff" stroke-width="3"/>
+    <use href="#plate" y="53"/>
+    <use href="#face" transform="translate(0 40) scale(.86)" fill="url(#rim)" stroke="#c7cbff" stroke-width="3"/>
+    <use href="#face" y="22" fill="#371eb3" opacity=".5" filter="url(#blur)"/>
+    <use href="#side" fill="url(#rim)" stroke="#8164fa" stroke-width="1.5"/>
+    <use href="#face" fill="url(#chip)" stroke="#e1dbff" stroke-width="2"/>
+    <use href="#face" transform="scale(.91)" stroke="#bdb4ff" stroke-width="1.3" opacity=".7"/>
+    <path d="M-111 23l24 13m5 3 6 3" stroke="#ccbfff" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#e6dfff">
+      <circle cx="90" cy="34" r="2"/><circle cx="99" cy="29" r="2"/><circle cx="108" cy="24" r="2"/>
+    </g>
+    <g transform="matrix(.95 .515 -.95 .515 0 -2)" fill="white">
+      <path fill-rule="evenodd" d="M-53 34 -28 -34H-7L18 34H0L-5 20H-31L-36 34ZM-26 6H-10L-18 -18Z"/>
+      <path d="M26 -34H43V34H26Z"/>
+    </g>
+  </g>
+  <ellipse cx="187" cy="197" rx="56" ry="23" fill="url(#shadow)"/>
+  <use href="#cube" transform="translate(187 165) scale(1.05)"/>
+  <ellipse cx="522" cy="90" rx="51" ry="18" fill="url(#shadow)"/>
+  <use href="#cube" transform="translate(522 57) scale(.92)"/>
+  <ellipse cx="527" cy="252" rx="68" ry="28" fill="url(#shadow)"/>
+  <use href="#cube" transform="translate(527 208) scale(1.25)"/>
+  <circle cx="225" cy="78" r="11" fill="url(#bead)"/>
+  <circle cx="243" cy="274" r="14" fill="url(#bead)"/>
+  <circle cx="571" cy="149" r="8" fill="url(#bead)"/>
+  <circle cx="443" cy="304" r="7" fill="url(#bead)"/>
+  <use href="#spark" x="273" y="103"/><use href="#spark" x="488" y="169"/>
+  <use href="#spark" x="201" y="228"/><use href="#spark" x="449" y="52"/>
+</svg>

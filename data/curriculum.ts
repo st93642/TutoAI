@@ -426,7 +426,7 @@ print(f"Patiesā varbūtība pēc pozitīva testa: {p * 100:.1f}%")`,
     slug: 'neskaidra-logika-un-lemumi',
     titleLv: 'Neskaidra loģika un lēmumu pieņemšana',
     titleEn: 'Fuzzy Logic & Decision Making',
-    shortTitle: 'Neskaidrā loģika & koki',
+    shortTitle: 'Neskaidrā loģika un koki',
     summary:
       'Kā modelēt plūstošus jēdzienus (“nedaudz silts”, “diezgan ātrs”) ar neskaidro loģiku un kā būvēt lēmumu kokus (ID3 / C4.5) pēc entropijas.',
     subtopics: [
@@ -634,7 +634,7 @@ print(df_encoded)`,
     slug: 'neironu-tikli-un-dzila-macisanas',
     titleLv: 'Neironu tīkli un dziļā mācīšanās',
     titleEn: 'Neural Networks & Deep Learning',
-    shortTitle: 'Neironu tīkli & DL',
+    shortTitle: 'Neironu tīkli',
     summary:
       'Kā darbojas mākslīgais neirons (perceptrons), daudzslāņu tīkli, atpakaļizplatīšanās (Backpropagation), CNN attēlu filtri, RNN/LSTM atmiņa un Keras/TensorFlow.',
     subtopics: [
@@ -834,7 +834,7 @@ print("Līdzība ar 'Karaliene':", round(cosine_similarity(analogy, v_karaliene)
     slug: 'ai-etika-un-sabiedriba',
     titleLv: 'MI ētika, sabiedrība un pielietojumi',
     titleEn: 'AI Ethics, Society & Real-World Applications',
-    shortTitle: 'Ētika & pielietojumi',
+    shortTitle: 'Ētika un pielietojumi',
     summary:
       'Algoritmiskā neobjektivitāte un taisnīgums, datu privātums, ES MI akta principi, pielietojumi medicīnā, transportā un robotikā, kā arī nākotnes tendences.',
     subtopics: [

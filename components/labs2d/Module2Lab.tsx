@@ -124,6 +124,9 @@ function computeSearchSteps(
         if (!inOpen.has(nk)) {
           open.push({ key: nk, priority });
           inOpen.add(nk);
+        } else if (algo === 'astar') {
+          const pending = open.find((node) => node.key === nk)!;
+          pending.priority = priority;
         }
       }
     }
@@ -323,8 +326,8 @@ export function Module2Lab({
       <div className="grid gap-6 lg:grid-cols-[1fr_240px]">
         <div className="overflow-x-auto">
           <div
-            className="grid gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5"
-            style={{ gridTemplateColumns: `repeat(${COLS}, minmax(26px, 1fr))` }}
+            className="grid gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 sm:gap-1 sm:p-2.5"
+            style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
           >
             {Array.from({ length: ROWS }).map((_, r) =>
               Array.from({ length: COLS }).map((__, c) => {
@@ -339,10 +342,10 @@ export function Module2Lab({
 
                 let cellStyle = 'bg-[var(--bg-surface)] text-[var(--text-muted)]';
                 if (isWall) cellStyle = 'bg-[var(--text-primary)] opacity-85 text-transparent';
-                else if (isStart) cellStyle = 'bg-[var(--accent-secondary)] text-white font-bold';
-                else if (isGoal) cellStyle = 'bg-[var(--accent-warm)] text-white font-bold';
-                else if (isPath) cellStyle = 'bg-[var(--accent-primary)] text-white font-semibold';
-                else if (isCurrent) cellStyle = 'bg-[var(--accent-warm)]/80 text-white';
+                else if (isStart) cellStyle = 'bg-[var(--accent-secondary)] text-[var(--on-accent-primary)] font-bold';
+                else if (isGoal) cellStyle = 'bg-[var(--accent-warm)] text-[var(--on-accent-primary)] font-bold';
+                else if (isPath) cellStyle = 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)] font-semibold';
+                else if (isCurrent) cellStyle = 'bg-[var(--accent-warm)]/80 text-[var(--on-accent-primary)]';
                 else if (isVisited) cellStyle = 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]';
                 else if (isFrontier) cellStyle = 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]';
 
@@ -351,7 +354,7 @@ export function Module2Lab({
                     key={k}
                     type="button"
                     onClick={() => handleCellClick(r, c)}
-                    className={`aspect-square rounded text-[11px] font-mono transition-colors ${cellStyle}`}
+                    className={`aspect-square min-h-6 w-full rounded text-[11px] font-mono transition-colors ${cellStyle}`}
                     title={`Šūna (${r}, ${c})`}
                   >
                     {isStart ? 'S' : isGoal ? 'M' : isPath ? '•' : ''}
@@ -400,6 +403,11 @@ export function Module2Lab({
           </div>
 
           <div className="space-y-2">
+            <p role="status" className="text-sm font-semibold text-[var(--text-muted)]">
+              {stepIndex === steps.length - 1
+                ? currentStep.path.length ? 'Mērķis sasniegts' : 'Ceļš līdz mērķim nav atrasts'
+                : `Solis ${stepIndex + 1} no ${steps.length}`}
+            </p>
             <div className="flex gap-1.5">
               <button
                 type="button"
@@ -407,7 +415,7 @@ export function Module2Lab({
                   if (stepIndex >= steps.length - 1) setStepIndex(0);
                   setPlaying((p) => !p);
                 }}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] transition-opacity hover:opacity-90"
               >
                 {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{playing ? 'Pauze' : 'Atskaņot'}</span>
@@ -420,6 +428,7 @@ export function Module2Lab({
                 }}
                 className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
                 title="Solis uz priekšu"
+                disabled={stepIndex === steps.length - 1}
               >
                 <StepForward className="h-3.5 w-3.5" />
               </button>
@@ -455,7 +464,7 @@ export function Module2Lab({
                   key={idx}
                   className={`flex aspect-square items-center justify-center rounded-md font-mono text-sm font-bold ${
                     isSelectedMove
-                      ? 'bg-[var(--accent-primary)] text-white'
+                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                       : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
                   }`}
                 >

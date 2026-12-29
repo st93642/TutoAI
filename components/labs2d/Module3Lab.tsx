@@ -262,7 +262,7 @@ export function Module3Lab() {
                 onClick={() => setFrameIdx(idx)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                   idx === frameIdx
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                 }`}
               >

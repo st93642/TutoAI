@@ -1,28 +1,25 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { GLOSSARY_ENTRIES } from '@/data/glossary';
-import { CURRICULUM_MODULES } from '@/data/curriculum';
+import { CURRICULUM_MODULES, getModuleById } from '@/data/curriculum';
 
-interface GlossaryViewProps {
-  onGoToModule: (moduleId: number) => void;
+function normalize(value: string) {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export function GlossaryView({ onGoToModule }: GlossaryViewProps) {
+export function GlossaryView() {
   const [query, setQuery] = useState('');
   const [moduleFilter, setModuleFilter] = useState<number | 'all'>('all');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalize(query.trim());
     return GLOSSARY_ENTRIES.filter((entry) => {
       if (moduleFilter !== 'all' && entry.moduleId !== moduleFilter) return false;
       if (!q) return true;
-      return (
-        entry.lv.toLowerCase().includes(q) ||
-        entry.en.toLowerCase().includes(q) ||
-        entry.shortDef.toLowerCase().includes(q)
-      );
+      return [entry.lv, entry.en, entry.shortDef, entry.example].some((text) => normalize(text).includes(q));
     });
   }, [query, moduleFilter]);
 
@@ -30,58 +27,40 @@ export function GlossaryView({ onGoToModule }: GlossaryViewProps) {
     <div className="mx-auto max-w-5xl space-y-8 pb-16">
       <header className="border-b border-[var(--border-hairline)] pb-6">
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-          LV / EN Mākslīgā intelekta terminu vārdnīca
+          MI terminu vārdnīca
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
-          Visi kursā izmantotie termini latviešu valodā kopā ar starptautiskajiem angļu ekvivalentiem, vienkāršu skaidrojumu un dzīves piemēru.
+          Kursa termini latviešu un angļu valodā ar skaidrojumiem un piemēriem.
         </p>
       </header>
 
       {/* Search & Module Filter */}
       <div className="space-y-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Meklēt latviski vai angliski (piem., Backpropagation, heiristika, Beijess)..."
-            className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Meklēt latviski vai angliski" aria-label="Meklēt terminu"
+              className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 pr-4 pl-11" />
+          </div>
+          <select aria-label="Filtrēt pēc moduļa" value={moduleFilter}
+            onChange={(event) => setModuleFilter(event.target.value === 'all' ? 'all' : Number(event.target.value))}
+            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
+            <option value="all">Visi moduļi</option>
+            {CURRICULUM_MODULES.map((m) => <option key={m.id} value={m.id}>{m.id}. {m.shortTitle}</option>)}
+          </select>
         </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setModuleFilter('all')}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-              moduleFilter === 'all'
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-            }`}
-          >
-            Visi ({GLOSSARY_ENTRIES.length})
-          </button>
-          {CURRICULUM_MODULES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setModuleFilter(m.id)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                moduleFilter === m.id
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-              }`}
-            >
-              M{m.id}. {m.shortTitle}
-            </button>
-          ))}
+        <div className="flex items-center justify-between text-sm">
+          <p role="status" className="text-[var(--text-muted)]">Atrasti {filtered.length} no {GLOSSARY_ENTRIES.length} terminiem</p>
+          {(query || moduleFilter !== 'all') &&
+            <button type="button" className="font-semibold text-[var(--accent-primary)] hover:underline"
+              onClick={() => { setQuery(''); setModuleFilter('all'); }}>Notīrīt filtrus</button>}
         </div>
       </div>
 
       {/* Results Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center wrap-anywhere text-sm text-[var(--text-muted)]">
           Netika atrasts neviens termins meklējumam “{query}”.
         </div>
       ) : (
@@ -103,19 +82,16 @@ export function GlossaryView({ onGoToModule }: GlossaryViewProps) {
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                   {entry.shortDef}
                 </p>
-                <p className="mt-2.5 text-xs text-[var(--text-muted)]">
+                <p className="mt-2.5 text-sm text-[var(--text-muted)]">
                   <strong className="text-[var(--text-primary)]">Piemērs:</strong> {entry.example}
                 </p>
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-xs">
                 <span className="font-mono text-[var(--text-muted)]">{entry.moduleId}. modulis</span>
-                <button
-                  type="button"
-                  onClick={() => onGoToModule(entry.moduleId)}
-                  className="font-medium text-[var(--accent-primary)] hover:underline"
-                >
+                <Link href={`/moduli/${getModuleById(entry.moduleId)!.slug}`} prefetch={false}
+                  className="py-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline">
                   Atvērt moduli →
-                </button>
+                </Link>
               </div>
             </div>
           ))}

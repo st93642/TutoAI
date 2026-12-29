@@ -26,6 +26,7 @@ export function PracticeQuiz({ module }: { module: CurriculumModule }) {
   const [finished, setFinished] = useState(false);
   const questionHeading = useRef<HTMLLegendElement>(null);
   const focusQuestion = useRef(false);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
   const question = questions[index];
   const visual = question.visual ?? originalVisuals[question.id];
   const chosen = answers[question.id];
@@ -33,7 +34,9 @@ export function PracticeQuiz({ module }: { module: CurriculumModule }) {
   const score = questions.filter(q => verified[q.id] && answers[q.id] === q.correctIndex).length;
 
   useEffect(() => {
-    if (focusQuestion.current) {
+    if (finished) {
+      resultHeading.current?.focus();
+    } else if (focusQuestion.current) {
       questionHeading.current?.focus();
       focusQuestion.current = false;
     }
@@ -60,10 +63,10 @@ export function PracticeQuiz({ module }: { module: CurriculumModule }) {
 
   const button = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45';
   return <div className="space-y-4">
-    {finished ? <div className="space-y-3" role="status">
+    {finished ? <div className="space-y-3">
       <div className="flex items-center gap-2 text-[var(--accent-secondary)]">
         <CheckCircle2 className="h-5 w-5" />
-        <h3 className="font-display font-semibold text-[var(--text-primary)]">Pašpārbaude pabeigta</h3>
+        <h3 ref={resultHeading} tabIndex={-1} className="font-display font-semibold text-[var(--text-primary)]">Pašpārbaude pabeigta</h3>
       </div>
       <p className="text-sm text-[var(--text-primary)]">Rezultāts {score} no {questions.length} · {Math.round(score / questions.length * 100)}%</p>
       <p className="text-sm text-[var(--text-muted)]">
@@ -71,7 +74,7 @@ export function PracticeQuiz({ module }: { module: CurriculumModule }) {
       </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${button} bg-[var(--accent-primary)] text-[var(--on-accent-primary)]`} onClick={reset}><RotateCcw className="h-4 w-4" /> Mēģināt vēlreiz</button>
-        <button type="button" className={`${button} border border-[var(--border-hairline)]`} onClick={() => setFinished(false)}>Pārskatīt atbildes</button>
+        <button type="button" className={`${button} border border-[var(--border-hairline)]`} onClick={() => { navigate(0); setFinished(false); }}>Pārskatīt atbildes</button>
       </div>
     </div> : <>
       <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-muted)]">

@@ -169,9 +169,12 @@ export function Module6Lab() {
   };
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-    const y = Math.round((1 - (e.clientY - rect.top) / rect.height) * 100);
+    const transform = e.currentTarget.getScreenCTM();
+    if (!transform) return;
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse());
+    const x = Math.round(point.x);
+    const y = Math.round(100 - point.y);
+    if (x < 0 || x > 100 || y < 0 || y > 100) return;
     if (mode === 'knn') {
       setProbe({ x, y });
     } else {
@@ -224,7 +227,7 @@ export function Module6Lab() {
           <svg
             viewBox="0 0 100 100"
             onClick={handleSvgClick}
-            className="h-72 w-full cursor-crosshair select-none rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)]"
+            className="mx-auto aspect-square w-full max-w-[410px] cursor-crosshair select-none rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)]"
           >
             {/* Subtle coordinate grid */}
             {[20, 40, 60, 80].map((v) => (
@@ -377,7 +380,7 @@ export function Module6Lab() {
                     y={100 - c.y + 1.3}
                     fontSize="3.8"
                     textAnchor="middle"
-                    fill="#FFFFFF"
+                    fill="var(--on-accent-primary)"
                     fontWeight="700"
                   >
                     C{idx + 1}
@@ -438,7 +441,7 @@ export function Module6Lab() {
               <button
                 type="button"
                 onClick={autoFitLinear}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-white hover:opacity-90"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] hover:opacity-90"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Automātiski pielāgot (OLS)</span>
@@ -522,7 +525,7 @@ export function Module6Lab() {
               <button
                 type="button"
                 onClick={stepKMeans}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-white hover:opacity-90"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] hover:opacity-90"
               >
                 <StepForward className="h-3.5 w-3.5" />
                 <span>Pārrēķināt centroīdus (1 solis)</span>

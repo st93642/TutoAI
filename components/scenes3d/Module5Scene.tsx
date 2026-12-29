@@ -151,7 +151,7 @@ export function Module5Scene({ temp, humidity }: Module5SceneProps) {
     const cur = { x: 0, y: 1.5, z: 0 };
 
     return {
-      update: (delta, elapsed) => {
+      update: (delta, elapsed, isPlaying) => {
         const { temp: tVal, humidity: hVal } = paramsRef.current;
         const { fanSpeed } = computeFuzzyFanSpeed(tVal, hVal);
         const tx = ((tVal - 10) / 28) * 6.2 - 3.1;
@@ -159,9 +159,9 @@ export function Module5Scene({ temp, humidity }: Module5SceneProps) {
         const ty = (fanSpeed / 100) * 3.1;
 
         const dt = Math.max(delta, 0.016);
-        cur.x = THREE.MathUtils.damp(cur.x, tx, 8, dt);
-        cur.y = THREE.MathUtils.damp(cur.y, ty, 8, dt);
-        cur.z = THREE.MathUtils.damp(cur.z, tz, 8, dt);
+        cur.x = isPlaying ? THREE.MathUtils.damp(cur.x, tx, 8, dt) : tx;
+        cur.y = isPlaying ? THREE.MathUtils.damp(cur.y, ty, 8, dt) : ty;
+        cur.z = isPlaying ? THREE.MathUtils.damp(cur.z, tz, 8, dt) : tz;
 
         marker.position.set(cur.x, 0, cur.z);
         stem.scale.y = Math.max(0.05, cur.y);

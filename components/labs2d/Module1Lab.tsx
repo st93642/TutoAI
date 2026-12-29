@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { useTheme } from '@/context/ThemeContext';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 interface Milestone {
@@ -117,6 +118,7 @@ const SORT_ITEMS: SortItem[] = [
 ];
 
 export function Module1Lab() {
+  const { reducedMotion } = useTheme();
   const [activeIdx, setActiveIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, 'weak' | 'strong'>>({});
 
@@ -146,7 +148,7 @@ export function Module1Lab() {
               onClick={() => setActiveIdx(idx)}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap ${
                 idx === activeIdx
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
               }`}
             >
@@ -157,7 +159,7 @@ export function Module1Lab() {
 
         <motion.div
           key={milestone.year}
-          initial={{ opacity: 0, y: 6 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
           className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-5"

@@ -184,7 +184,7 @@ export function Module8Scene() {
             onClick={toggleMath}
             className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               showVectorMath
-                ? 'bg-[var(--accent-warm)] text-white'
+                ? 'bg-[var(--accent-warm)] text-[var(--on-accent-primary)]'
                 : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
             }`}
           >

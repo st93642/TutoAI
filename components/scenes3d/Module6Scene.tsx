@@ -236,7 +236,7 @@ export function Module6Scene() {
           <button
             type="button"
             onClick={() => resetBallRef.current?.()}
-            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1.5 text-xs font-medium text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1.5 text-xs font-medium text-[var(--on-accent-primary)] whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Ripināt no jauna</span>

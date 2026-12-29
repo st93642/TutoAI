@@ -18,15 +18,15 @@ export function CodeMathDrawer({
 }: CodeMathDrawerProps) {
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState<'math' | 'python'>('math');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'ready' | 'copied' | 'failed'>('ready');
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(pythonCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setCopyStatus('copied');
+      setTimeout(() => setCopyStatus('ready'), 1800);
     } catch {
-      // Clipboard fallback ignored
+      setCopyStatus('failed');
     }
   };
 
@@ -57,6 +57,7 @@ export function CodeMathDrawer({
           <div className="mb-4 inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] p-1">
             <button
               type="button"
+              aria-pressed={tab === 'math'}
               onClick={() => setTab('math')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 tab === 'math'
@@ -69,6 +70,7 @@ export function CodeMathDrawer({
             </button>
             <button
               type="button"
+              aria-pressed={tab === 'python'}
               onClick={() => setTab('python')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 tab === 'python'
@@ -114,8 +116,8 @@ export function CodeMathDrawer({
                   onClick={handleCopy}
                   className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copied ? 'Nokopēts' : 'Kopēt kodu'}</span>
+                  {copyStatus === 'copied' ? <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span>{copyStatus === 'copied' ? 'Nokopēts' : 'Kopēt kodu'}</span>
                 </button>
               </div>
               <p className="mb-2 text-xs text-[var(--text-muted)]">
@@ -124,7 +126,8 @@ export function CodeMathDrawer({
                 {pythonCode.includes('import pandas') && ' Nepieciešams pandas.'}
                 {pythonCode.includes('tensorflow') && ' Nepieciešams TensorFlow.'}
               </p>
-              <pre className="overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
+              {copyStatus === 'failed' && <p role="alert" className="mb-2 text-sm text-[var(--accent-error)]">Kopēšana neizdevās. Atlasiet kodu un kopējiet to manuāli.</p>}
+              <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
                 <code>{pythonCode}</code>
               </pre>
             </div>

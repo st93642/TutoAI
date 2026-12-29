@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +12,7 @@ import {
   Sliders,
   Box,
 } from 'lucide-react';
-import { CurriculumModule } from '@/data/curriculum';
+import { CURRICULUM_MODULES, CurriculumModule, getModuleById } from '@/data/curriculum';
 import { GLOSSARY_MAP } from '@/data/glossary';
 import { useProgress } from '@/context/ProgressContext';
 import { GlossaryTerm } from '@/components/common/GlossaryTerm';
@@ -24,25 +25,24 @@ interface LessonTemplateProps {
   moduleData: CurriculumModule;
   lab2d: React.ReactNode;
   scene3d: React.ReactNode;
-  onNavigateModule: (moduleId: number) => void;
-  onGoDashboard: () => void;
 }
 
 export function LessonTemplate({
   moduleData,
   lab2d,
   scene3d,
-  onNavigateModule,
-  onGoDashboard,
 }: LessonTemplateProps) {
   const {
     completedModules,
     toggleModuleComplete,
     studyNotes,
+    storageError,
     saveStudyNote,
     setLastVisitedModule,
   } = useProgress();
 
+  const previous = getModuleById(moduleData.id - 1);
+  const next = getModuleById(moduleData.id + 1);
   const isCompleted = completedModules.includes(moduleData.id);
 
   useEffect(() => {
@@ -54,16 +54,17 @@ export function LessonTemplate({
       {/* Module Editorial Header */}
       <header className="border-b border-[var(--border-hairline)] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)] tabular-nums">
             <span className="font-semibold text-[var(--accent-primary)]">
-              {String(moduleData.id).padStart(2, '0')}. modulis
+              {moduleData.id}. modulis no {CURRICULUM_MODULES.length}
             </span>
           </div>
 
           <button
             type="button"
+            aria-pressed={isCompleted}
             onClick={() => toggleModuleComplete(moduleData.id)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               isCompleted
                 ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
@@ -87,22 +88,24 @@ export function LessonTemplate({
 
         <p className="reading-prose mt-4 text-[var(--text-muted)]">{moduleData.summary}</p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--text-muted)]">
-          {moduleData.subtopics.map((topic, idx) => (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[var(--text-muted)]">
+          {moduleData.subtopics.map((topic) => (
             <span key={topic} className="inline-flex items-center gap-2">
-              {idx > 0 && <span aria-hidden="true">·</span>}
+              <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-[var(--accent-primary)]" />
               <span>{topic}</span>
             </span>
           ))}
         </div>
-        <a href="#practice-quiz" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] underline underline-offset-4">
-          <ClipboardCheck className="h-4 w-4" /> Pāriet uz pašpārbaudi
-        </a>
+        <nav className="mt-5 flex flex-wrap gap-2" aria-label="Moduļa sadaļas">
+          <a className="lesson-jump" href="#lab"><Sliders size={16} />2D laboratorija</a>
+          <a className="lesson-jump" href="#scene"><Box size={16} />3D skats</a>
+          <a className="lesson-jump" href="#practice-quiz"><ClipboardCheck size={16} />Pašpārbaude</a>
+        </nav>
       </header>
 
       {/* STEP 1: Everyday Analogy First */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-warm)]">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-warm)]">
           <Lightbulb className="h-4 w-4" />
           <span>1. solis · Kā tas strādā dzīvē?</span>
         </div>
@@ -137,8 +140,8 @@ export function LessonTemplate({
       <ConceptCards moduleId={moduleData.id} />
 
       {/* STEP 2: Interactive 2D Lab */}
-      <section className="space-y-3.5">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+      <section id="lab" className="space-y-3.5">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-primary)]">
           <Sliders className="h-4 w-4" />
           <span>2. solis · Interaktīvā 2D laboratorija</span>
         </div>
@@ -156,8 +159,8 @@ export function LessonTemplate({
       </section>
 
       {/* STEP 3: Interactive 3D Intuition Scene */}
-      <section className="space-y-3.5">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-secondary)]">
+      <section id="scene" className="space-y-3.5">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-secondary)]">
           <Box className="h-4 w-4" />
           <span>3. solis · 3D telpiskā intuīcija</span>
         </div>
@@ -191,8 +194,8 @@ export function LessonTemplate({
       </aside>
 
       {/* STEP 5: Quick Self-Check & Practice */}
-      <section id="practice-quiz" className="scroll-mt-24 space-y-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+      <section id="practice-quiz" className="space-y-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-primary)]">
           <ClipboardCheck className="h-4 w-4" />
           <span>5. solis · Ātrā pašpārbaude un prakses uzdevums</span>
         </div>
@@ -208,49 +211,28 @@ export function LessonTemplate({
             {moduleData.independentTaskPrompt}
           </p>
           <textarea
+            aria-label="Prakses piezīmes"
             value={studyNotes[moduleData.id] ?? ''}
             onChange={(e) => saveStudyNote(moduleData.id, e.target.value)}
             rows={3}
-            placeholder="Ierakstiet savas atbildes vai piezīmes (saglabājas lokāli pārlūkprogrammā)..."
+            placeholder="Ierakstiet savas atbildes vai piezīmes…"
             className="mt-3 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
+          <p className="mt-1 text-sm text-[var(--text-muted)]" role="status">
+            {storageError ? 'Neizdevās saglabāt piezīmes. Nokopējiet tās pirms lapas pārlādes.' : 'Piezīmes saglabājas šajā pārlūkprogrammā.'}
+          </p>
         </div>
       </section>
 
-      {/* Bottom Module Prev/Next Navigation */}
-      <nav className="flex items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6">
-        {moduleData.id > 1 ? (
-          <button
-            type="button"
-            onClick={() => onNavigateModule(moduleData.id - 1)}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{moduleData.id - 1}. modulis</span>
-          </button>
-        ) : (
-          <span />
+      <nav aria-label="Citi moduļi" className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-6">
+        {previous && (
+          <Link href={`/moduli/${previous.slug}`} className="inline-flex items-center gap-2 py-3 text-sm font-semibold hover:text-[var(--accent-primary)]">
+            <ArrowLeft size={17} /> {previous.id}. modulis
+          </Link>
         )}
-
-        {moduleData.id < 9 ? (
-          <button
-            type="button"
-            onClick={() => onNavigateModule(moduleData.id + 1)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          >
-            <span>Nākamais: {moduleData.id + 1}. modulis</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onGoDashboard}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-secondary)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          >
-            <span>Atgriezties pārskatā</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
+        <Link href={next ? `/moduli/${next.slug}` : '/'} className="primary-link ml-auto">
+          {next ? `Tālāk uz ${next.id}. moduli` : 'Atgriezties pārskatā'} <ArrowRight size={17} />
+        </Link>
       </nav>
     </article>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { GLOSSARY_MAP } from '@/data/glossary';
 
 interface GlossaryTermProps {
@@ -10,23 +10,50 @@ interface GlossaryTermProps {
 
 export function GlossaryTerm({ id, children }: GlossaryTermProps) {
   const entry = GLOSSARY_MAP[id];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<'hover' | 'selected' | null>(null);
   const containerRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLSpanElement>(null);
+  const tooltipId = useId();
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const position = () => {
+      const tooltip = tooltipRef.current;
+      const anchor = containerRef.current?.getBoundingClientRect();
+      if (!tooltip || !anchor) return;
+
+      const centered = anchor.left + (anchor.width - tooltip.offsetWidth) / 2;
+      const left = Math.max(12, Math.min(centered, document.documentElement.clientWidth - tooltip.offsetWidth - 12));
+      const above = anchor.top - 80;
+      const below = window.innerHeight - anchor.bottom;
+      const showAbove = above >= tooltip.offsetHeight || above >= below;
+      tooltip.style.left = `${left - anchor.left}px`;
+      tooltip.style.bottom = showAbove ? '100%' : 'auto';
+      tooltip.style.top = showAbove ? 'auto' : '100%';
+    };
+    position();
+    window.addEventListener('resize', position);
+    window.addEventListener('scroll', position, { passive: true });
+    return () => {
+      window.removeEventListener('resize', position);
+      window.removeEventListener('scroll', position);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const handleOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setOpen(null);
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') setOpen(null);
     };
-    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('pointerdown', handleOutside);
     document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('pointerdown', handleOutside);
       document.removeEventListener('keydown', handleKey);
     };
   }, [open]);
@@ -39,23 +66,26 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
     <span
       ref={containerRef}
       className="relative inline-block"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen('hover'); }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') setOpen(null); }}
     >
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        onFocus={() => setOpen(true)}
+        onClick={() => setOpen((prev) => prev === 'selected' ? null : 'selected')}
+        onBlur={() => setOpen(null)}
+        aria-describedby={open ? tooltipId : undefined}
         className="inline cursor-help border-b border-dotted border-[var(--accent-primary)] font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
-        aria-expanded={open}
+        aria-expanded={!!open}
       >
         {children ?? entry.lv}
       </button>
 
       {open && (
         <span
+          ref={tooltipRef}
+          id={tooltipId}
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-72 -translate-x-1/2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
+          className="absolute z-20 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-left shadow-lg"
         >
           <span className="block font-display text-sm font-semibold text-[var(--text-primary)]">
             {entry.lv}
@@ -63,10 +93,10 @@ export function GlossaryTerm({ id, children }: GlossaryTermProps) {
           <span className="mt-0.5 block font-mono text-xs text-[var(--accent-primary)]">
             {entry.en}
           </span>
-          <span className="mt-2 block text-xs leading-relaxed text-[var(--text-muted)]">
+          <span className="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">
             {entry.shortDef}
           </span>
-          <span className="mt-2 block border-t border-[var(--border-hairline)] pt-2 text-[11px] leading-snug text-[var(--text-muted)]">
+          <span className="mt-2 block border-t border-[var(--border-hairline)] pt-2 text-sm leading-snug text-[var(--text-muted)]">
             <strong className="font-semibold text-[var(--text-primary)]">Piemērs:</strong>{' '}
             {entry.example}
           </span>

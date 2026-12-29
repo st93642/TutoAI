@@ -71,12 +71,12 @@ export function Module7Lab() {
     const dH1 = dOut * wOut1 * h1 * (1 - h1);
     const dH2 = dOut * wOut2 * h2 * (1 - h2);
 
-    setWOut1(Number(nextWOut1.toFixed(2)));
-    setWOut2(Number(nextWOut2.toFixed(2)));
-    setW1(Number((w1 + lr * dH1 * x1).toFixed(2)));
-    setW2(Number((w2 + lr * dH1 * x2).toFixed(2)));
-    setW3(Number((w3 + lr * dH2 * x1).toFixed(2)));
-    setW4(Number((w4 + lr * dH2 * x2).toFixed(2)));
+    setWOut1(nextWOut1);
+    setWOut2(nextWOut2);
+    setW1(w1 + lr * dH1 * x1);
+    setW2(w2 + lr * dH1 * x2);
+    setW3(w3 + lr * dH2 * x1);
+    setW4(w4 + lr * dH2 * x2);
     setTrainSteps((s) => s + 1);
     setBackpropFlash(true);
     window.setTimeout(() => setBackpropFlash(false), 650);
@@ -264,7 +264,7 @@ export function Module7Lab() {
               <button
                 type="button"
                 onClick={runBackpropStep}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-white hover:opacity-90"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--on-accent-primary)] hover:opacity-90"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
                 <span>Atpakaļizplatīšanās (1 solis)</span>
@@ -272,7 +272,7 @@ export function Module7Lab() {
               <button
                 type="button"
                 onClick={() => {
-                  setW1(0.6); setW2(-0.4); setW3(0.8); setW4(0.5); setWOut1(0.7); setWOut2(0.4); setTrainSteps(0);
+                  setW1(0.6); setW2(-0.4); setW3(0.8); setW4(0.5); setWOut1(0.7); setWOut2(0.4); setTrainSteps(0); setBackpropFlash(false);
                 }}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
@@ -296,7 +296,7 @@ export function Module7Lab() {
                   onClick={() => setKernelType(k)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                     kernelType === k
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                   }`}
                 >
@@ -307,7 +307,7 @@ export function Module7Lab() {
             <button
               type="button"
               onClick={() => setSlideIdx((i) => (i + 1) % 9)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-secondary)] px-3 py-1.5 text-xs font-medium text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent-primary)]"
             >
               <StepForward className="h-3.5 w-3.5" />
               <span>Bīdīt 3×3 logu ({slideIdx + 1}/9)</span>
@@ -338,7 +338,7 @@ export function Module7Lab() {
                         }
                         className={`aspect-square rounded font-mono text-xs font-semibold transition-colors ${
                           val
-                            ? 'bg-[var(--accent-primary)] text-white'
+                            ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                             : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
                         } ${inWindow ? 'ring-2 ring-[var(--accent-warm)]' : ''}`}
                       >
@@ -383,7 +383,7 @@ export function Module7Lab() {
                         onClick={() => setSlideIdx(r * 3 + c)}
                         className={`flex aspect-square items-center justify-center rounded font-mono text-sm font-bold ${
                           Math.abs(val) >= 2
-                            ? 'bg-[var(--accent-secondary)] text-white'
+                            ? 'bg-[var(--accent-secondary)] text-[var(--on-accent-primary)]'
                             : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                         } ${active ? 'ring-2 ring-[var(--accent-warm)]' : ''}`}
                       >
@@ -415,7 +415,7 @@ export function Module7Lab() {
                 onClick={() => setLstmStep(idx)}
                 className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                   idx === lstmStep
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : idx < lstmStep
                     ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--text-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-muted)]'

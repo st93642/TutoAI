@@ -79,3 +79,79 @@ test('linear classifiers separate a simple two-class example', () => {
     assert.deepEqual(fitLinearClassifier([], kind), { wx: 0, wy: 0, bias: 0 });
   }
 });
+
+const { weightedEntropy } = require('../lib/decision-tree.ts');
+const { DEFAULT_STATE, nextLesson, parseProgress } = require('../lib/progress.ts');
+const { createLocalStore } = require('../lib/local-store.ts');
+
+test('all lesson URLs are stable, unique path segments', () => {
+  const slugs = CURRICULUM_MODULES.map((lesson) => lesson.slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+  for (const slug of slugs) assert.match(slug, /^[a-z0-9-]+$/);
+  for (const entry of GLOSSARY_ENTRIES) {
+    assert.ok(CURRICULUM_MODULES.some((lesson) => lesson.id === entry.moduleId));
+  }
+});
+
+test('the decision tree weights each leaf by its share of examples', () => {
+  const root = weightedEntropy([{ yes: 4, no: 4 }]);
+  const first = weightedEntropy([{ yes: 3, no: 0 }, { yes: 0, no: 2 }, { yes: 1, no: 2 }]);
+  assert.equal(root, 1);
+  assert.equal(first.toFixed(2), '0.34');
+  assert.equal((root - first).toFixed(2), '0.66');
+  assert.equal(weightedEntropy([{ yes: 4, no: 0 }, { yes: 0, no: 4 }]), 0);
+});
+
+test('progress tolerates damaged storage without losing valid results or notes', () => {
+  assert.deepEqual(parseProgress('broken'), DEFAULT_STATE);
+  assert.deepEqual(parseProgress(null), DEFAULT_STATE);
+  assert.deepEqual(parseProgress(JSON.stringify({
+    completedModules: [8, 8, 0, -1, 10, '4', 2],
+    studyNotes: { 3: 'Piezīme', 6: 0, 20: 'missing' },
+    miniQuizPassed: { 1: { score: 6, total: 6 }, 2: { score: 7, total: 6 }, 5: {} },
+    lastVisitedModule: 21,
+  })), {
+    completedModules: [2, 8],
+    studyNotes: { 3: 'Piezīme' },
+    miniQuizPassed: { 1: { score: 6, total: 6 } },
+    lastVisitedModule: null,
+  });
+});
+
+test('resume an unfinished lesson or suggest the first incomplete one', () => {
+  assert.equal(nextLesson(DEFAULT_STATE), 1);
+  const state = { ...DEFAULT_STATE, lastVisitedModule: 7 };
+  assert.equal(nextLesson(state), 7);
+  assert.equal(nextLesson({ ...state, completedModules: [1, 7] }), 2);
+  assert.equal(nextLesson({ ...state, completedModules: [1,2,3,4,5,6,7,8,9] }), 7);
+});
+
+test('a quota failure keeps typed notes in memory and retries the next write', (t) => {
+  let stored = JSON.stringify({ studyNotes: { 1: 'a' } });
+  let full = true;
+  globalThis.window = {
+    localStorage: {
+      getItem() { return stored; },
+      setItem(key, value) {
+        if (full) throw new Error('QuotaExceededError');
+        stored = value;
+      },
+      removeItem() { stored = null; },
+    },
+  };
+  t.after(() => { delete globalThis.window; });
+  const store = createLocalStore('test', DEFAULT_STATE, parseProgress);
+  const append = (c) => store.update((prev) => ({
+    ...prev, studyNotes: { 1: prev.studyNotes[1] + c },
+  }));
+  append('b');
+  assert.equal(store.getSnapshot().storageError, true);
+  assert.equal(store.getSnapshot().value.studyNotes[1], 'ab');
+  full = false;
+  append('c');
+  assert.equal(store.getSnapshot().storageError, false);
+  assert.equal(parseProgress(stored).studyNotes[1], 'abc');
+  store.update(() => DEFAULT_STATE);
+  assert.equal(stored, null);
+  assert.equal(store.getSnapshot().value, DEFAULT_STATE);
+});

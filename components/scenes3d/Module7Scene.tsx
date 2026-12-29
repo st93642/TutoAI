@@ -227,7 +227,7 @@ export function Module7Scene() {
         const dt = Math.max(delta, 0.016);
         preds.forEach((prob, idx) => {
           const targetH = 0.25 + prob * 2.4;
-          barHeights[idx] = THREE.MathUtils.damp(barHeights[idx], targetH, 6, dt);
+          barHeights[idx] = isPlaying ? THREE.MathUtils.damp(barHeights[idx], targetH, 6, dt) : targetH;
           outBars[idx].scale.y = barHeights[idx];
           const mat = outBars[idx].material as THREE.MeshStandardMaterial;
           mat.emissiveIntensity = prob > 0.5 ? 0.55 : 0.06;
@@ -271,7 +271,7 @@ export function Module7Scene() {
               onClick={() => selectDigit(d)}
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap ${
                 digit === d
-                  ? 'bg-[var(--accent-primary)] text-white'
+                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                   : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
               }`}
             >

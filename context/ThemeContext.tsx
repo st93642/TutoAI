@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useSyncExternalStore,
 } from 'react';
+import { createLocalStore } from '@/lib/local-store';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -86,10 +87,6 @@ const DEFAULT_SETTINGS: ThemeSettings = {
   reducedMotion: null,
 };
 
-let cachedThemeRaw: string | null | undefined = undefined;
-let cachedThemeSettings: ThemeSettings = DEFAULT_SETTINGS;
-const themeListeners = new Set<() => void>();
-
 function parseThemeSettings(raw: string | null): ThemeSettings {
   if (!raw) return DEFAULT_SETTINGS;
   try {
@@ -112,54 +109,7 @@ function parseThemeSettings(raw: string | null): ThemeSettings {
   }
 }
 
-function getThemeSnapshot(): ThemeSettings {
-  if (typeof window === 'undefined') return DEFAULT_SETTINGS;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== cachedThemeRaw) {
-      cachedThemeRaw = raw;
-      cachedThemeSettings = parseThemeSettings(raw);
-    }
-    return cachedThemeSettings;
-  } catch {
-    return cachedThemeSettings;
-  }
-}
-
-function getThemeServerSnapshot(): ThemeSettings {
-  return DEFAULT_SETTINGS;
-}
-
-function subscribeTheme(cb: () => void): () => void {
-  themeListeners.add(cb);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY) cb();
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', onStorage);
-  }
-  return () => {
-    themeListeners.delete(cb);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', onStorage);
-    }
-  };
-}
-
-function updateThemeSettings(updater: (prev: ThemeSettings) => ThemeSettings) {
-  const prev = getThemeSnapshot();
-  const next = updater(prev);
-  if (next === prev) return;
-  const serialized = JSON.stringify(next);
-  cachedThemeRaw = serialized;
-  cachedThemeSettings = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, serialized);
-  } catch {
-    // Ignore storage quota errors
-  }
-  themeListeners.forEach((cb) => cb());
-}
+const theme = createLocalStore(STORAGE_KEY, DEFAULT_SETTINGS, parseThemeSettings);
 
 function subscribeMediaQuery(query: string) {
   return (callback: () => void) => {
@@ -190,10 +140,10 @@ function getFalseServerSnapshot(): boolean {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const settings = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getThemeServerSnapshot
+  const { value: settings } = useSyncExternalStore(
+    theme.subscribe,
+    theme.getSnapshot,
+    theme.getServerSnapshot
   );
   const systemDark = useSyncExternalStore(
     subscribeSystemDark,
@@ -225,15 +175,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [resolvedTheme, fontScale, reducedMotion]);
 
   const setPreference = useCallback((pref: ThemePreference) => {
-    updateThemeSettings((prev) => ({ ...prev, preference: pref }));
+    theme.update((prev) => ({ ...prev, preference: pref }));
   }, []);
 
   const setFontScale = useCallback((scale: FontScale) => {
-    updateThemeSettings((prev) => ({ ...prev, fontScale: scale }));
+    theme.update((prev) => ({ ...prev, fontScale: scale }));
   }, []);
 
   const setReducedMotion = useCallback((reduced: boolean) => {
-    updateThemeSettings((prev) => ({ ...prev, reducedMotion: reduced }));
+    theme.update((prev) => ({ ...prev, reducedMotion: reduced }));
   }, []);
 
   const palette = resolvedTheme === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;

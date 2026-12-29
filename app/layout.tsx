@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
+import { AppShell } from '@/components/layout/AppShell';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ProgressProvider } from '@/context/ProgressContext';
 
@@ -52,7 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body suppressHydrationWarning className="min-h-screen antialiased">
         <ThemeProvider>
-          <ProgressProvider>{children}</ProgressProvider>
+          <ProgressProvider>
+            <AppShell>{children}</AppShell>
+          </ProgressProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -8,15 +8,11 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import { CURRICULUM_MODULES } from '@/data/curriculum';
-
-interface ProgressState {
-  completedModules: number[];
-  miniQuizPassed: Record<number, { score: number; total: number }>;
-  studyNotes: Record<number, string>;
-  lastVisitedModule: number;
-}
+import { createLocalStore } from '@/lib/local-store';
+import { DEFAULT_STATE, parseProgress, type ProgressState } from '@/lib/progress';
 
 interface ProgressContextValue extends ProgressState {
+  storageError: boolean;
   totalModules: number;
   progressPercent: number;
   toggleModuleComplete: (moduleId: number) => void;
@@ -27,99 +23,19 @@ interface ProgressContextValue extends ProgressState {
   resetAllProgress: () => void;
 }
 
-const STORAGE_KEY = 'ai_pamati_progress_v1';
-
-const DEFAULT_STATE: ProgressState = {
-  completedModules: [],
-  miniQuizPassed: {},
-  studyNotes: {},
-  lastVisitedModule: 1,
-};
-
-let cachedRaw: string | null | undefined = undefined;
-let cachedSnapshot: ProgressState = DEFAULT_STATE;
-const progressListeners = new Set<() => void>();
-
-function parseProgress(raw: string | null): ProgressState {
-  if (!raw) return DEFAULT_STATE;
-  try {
-    const parsed = JSON.parse(raw) as Partial<ProgressState>;
-    return {
-      completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
-      miniQuizPassed:
-        parsed.miniQuizPassed && typeof parsed.miniQuizPassed === 'object'
-          ? parsed.miniQuizPassed
-          : {},
-      studyNotes:
-        parsed.studyNotes && typeof parsed.studyNotes === 'object' ? parsed.studyNotes : {},
-      lastVisitedModule:
-        typeof parsed.lastVisitedModule === 'number' ? parsed.lastVisitedModule : 1,
-    };
-  } catch {
-    return DEFAULT_STATE;
-  }
-}
-
-function getProgressSnapshot(): ProgressState {
-  if (typeof window === 'undefined') return DEFAULT_STATE;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      cachedSnapshot = parseProgress(raw);
-    }
-    return cachedSnapshot;
-  } catch {
-    return cachedSnapshot;
-  }
-}
-
-function getProgressServerSnapshot(): ProgressState {
-  return DEFAULT_STATE;
-}
-
-function subscribeProgress(callback: () => void): () => void {
-  progressListeners.add(callback);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY) callback();
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', onStorage);
-  }
-  return () => {
-    progressListeners.delete(callback);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', onStorage);
-    }
-  };
-}
-
-function updateProgressStore(updater: (prev: ProgressState) => ProgressState) {
-  const prev = getProgressSnapshot();
-  const next = updater(prev);
-  if (next === prev) return;
-  const serialized = JSON.stringify(next);
-  cachedRaw = serialized;
-  cachedSnapshot = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, serialized);
-  } catch {
-    // Ignore storage quota errors
-  }
-  progressListeners.forEach((cb) => cb());
-}
+const progress = createLocalStore('ai_pamati_progress_v1', DEFAULT_STATE, parseProgress);
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
-  const state = useSyncExternalStore(
-    subscribeProgress,
-    getProgressSnapshot,
-    getProgressServerSnapshot
+  const { value: state, storageError } = useSyncExternalStore(
+    progress.subscribe,
+    progress.getSnapshot,
+    progress.getServerSnapshot
   );
 
   const toggleModuleComplete = useCallback((moduleId: number) => {
-    updateProgressStore((prev) => {
+    progress.update((prev) => {
       const exists = prev.completedModules.includes(moduleId);
       return {
         ...prev,
@@ -131,7 +47,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const markModuleComplete = useCallback((moduleId: number) => {
-    updateProgressStore((prev) => {
+    progress.update((prev) => {
       if (prev.completedModules.includes(moduleId)) return prev;
       return {
         ...prev,
@@ -141,7 +57,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const saveMiniQuizScore = useCallback((moduleId: number, score: number, total: number) => {
-    updateProgressStore((prev) => ({
+    progress.update((prev) => ({
       ...prev,
       miniQuizPassed: {
         ...prev.miniQuizPassed,
@@ -151,7 +67,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const saveStudyNote = useCallback((moduleId: number, note: string) => {
-    updateProgressStore((prev) => ({
+    progress.update((prev) => ({
       ...prev,
       studyNotes: {
         ...prev.studyNotes,
@@ -161,20 +77,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setLastVisitedModule = useCallback((moduleId: number) => {
-    updateProgressStore((prev) =>
+    progress.update((prev) =>
       prev.lastVisitedModule === moduleId ? prev : { ...prev, lastVisitedModule: moduleId }
     );
   }, []);
 
   const resetAllProgress = useCallback(() => {
-    cachedRaw = null;
-    cachedSnapshot = DEFAULT_STATE;
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-    progressListeners.forEach((cb) => cb());
+    progress.update(() => DEFAULT_STATE);
   }, []);
 
   const totalModules = CURRICULUM_MODULES.length;
@@ -183,6 +92,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<ProgressContextValue>(
     () => ({
       ...state,
+      storageError,
       totalModules,
       progressPercent,
       toggleModuleComplete,
@@ -194,6 +104,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      storageError,
       totalModules,
       progressPercent,
       toggleModuleComplete,

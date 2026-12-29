@@ -27,9 +27,11 @@ function Link({ x1, y1, x2, y2, color = muted }: {
   x1: number; y1: number; x2: number; y2: number; color?: string;
 }) {
   const angle = Math.atan2(y2 - y1, x2 - x1);
-  const a = 0.48;
+  // Server and browser trig results can differ at the last decimal place.
+  const tip = (radians: number) =>
+    `${(x2 - 9 * Math.cos(radians)).toFixed(3)} ${(y2 - 9 * Math.sin(radians)).toFixed(3)}`;
   return <g stroke={color} strokeWidth={2} fill="none" strokeLinecap="round">
-    <path d={`M ${x1} ${y1} L ${x2} ${y2} M ${x2 - 9 * Math.cos(angle - a)} ${y2 - 9 * Math.sin(angle - a)} L ${x2} ${y2} L ${x2 - 9 * Math.cos(angle + a)} ${y2 - 9 * Math.sin(angle + a)}`} />
+    <path d={`M ${x1} ${y1} L ${x2} ${y2} M ${tip(angle - 0.48)} L ${x2} ${y2} L ${tip(angle + 0.48)}`} />
   </g>;
 }
 

@@ -208,7 +208,7 @@ export function Module9Lab() {
                 onClick={() => setActiveDomain(d.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   activeDomain === d.id
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)]'
                 }`}
               >

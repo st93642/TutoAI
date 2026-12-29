@@ -222,7 +222,7 @@ export function Module3Scene() {
               onClick={() => selectNode(n.id)}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 selectedId === n.id
-                  ? 'bg-[var(--accent-primary)] text-white'
+                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                   : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
               }`}
             >

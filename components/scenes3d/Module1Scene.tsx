@@ -287,7 +287,7 @@ export function Module1Scene() {
                 onClick={() => selectLayer(layer.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedLayer === layer.id
-                    ? 'bg-[var(--accent-primary)] text-white'
+                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]'
                     : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:text-[var(--accent-primary)]'
                 }`}
               >

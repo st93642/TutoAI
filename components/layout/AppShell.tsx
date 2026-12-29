@@ -1,344 +1,152 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import {
-  BookMarked,
-  BookOpen,
-  CheckCircle2,
-  LayoutDashboard,
-  Menu,
-  Monitor,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sparkles,
-  Sun,
-  X,
+  BookOpen, BookOpenText, Check, ChevronRight, LayoutGrid, Menu, Moon,
+  PanelLeftClose, PanelLeftOpen, Settings2, Sun,
 } from 'lucide-react';
 import { CURRICULUM_MODULES } from '@/data/curriculum';
-import { useTheme, FontScale, ThemePreference } from '@/context/ThemeContext';
+import { useTheme } from '@/context/ThemeContext';
 import { useProgress } from '@/context/ProgressContext';
-import { StudyGuideDrawer } from '@/components/layout/StudyGuideDrawer';
+import { StudyGuideDrawer } from './StudyGuideDrawer';
+import { SettingsDrawer } from './SettingsDrawer';
+import { Drawer } from './Drawer';
 
-export type AppView =
-  | { type: 'dashboard' }
-  | { type: 'module'; moduleId: number }
-  | { type: 'glossary' };
-
-interface AppShellProps {
-  view: AppView;
-  onNavigate: (view: AppView) => void;
-  children: React.ReactNode;
+function Brand() {
+  return (
+    <Link href="/" className="inline-flex items-center gap-2 font-display text-[23px] font-bold tracking-[-0.045em]" aria-label="TutoAI — sākums">
+      <svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M2 28 20 18 38 28 20 38Z" fill="#5842E5" />
+        <path d="M2 20 20 10 38 20 20 30Z" fill="#9381FF" stroke="var(--bg-surface)" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M2 12 20 2 38 12 20 22Z" fill="#654DF8" stroke="var(--bg-surface)" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M20 6 22 10 27 12 22 14 20 18 18 14 13 12 18 10Z" fill="white" />
+      </svg>
+      <span>Tuto<span className="text-[var(--accent-primary)]">AI</span></span>
+    </Link>
+  );
 }
 
-export function AppShell({ view, onNavigate, children }: AppShellProps) {
-  const {
-    preference,
-    setPreference,
-    fontScale,
-    setFontScale,
-    reducedMotion,
-    setReducedMotion,
-  } = useTheme();
-  const { completedModules, totalModules, progressPercent, lastVisitedModule } = useProgress();
-
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-
-  const activeModuleId = view.type === 'module' ? view.moduleId : lastVisitedModule;
-
-  const go = (next: AppView) => {
-    onNavigate(next);
-    setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
-
-  const sidebarContent = (
-    <div className="flex h-full flex-col">
-      {/* Progress mini-summary */}
-      <div className="border-b border-[var(--border-hairline)] p-4">
-        <div className="flex items-baseline justify-between text-xs">
-          <span className="font-medium text-[var(--text-primary)]">Apgūtie moduļi</span>
-          <span className="font-mono text-[var(--accent-primary)] tabular-nums">
-            {completedModules.length}/{totalModules} ({progressPercent}%)
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-          <div
-            className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Topic Navigation */}
-      <nav aria-label="Satura navigācija" className="flex-1 space-y-1 overflow-y-auto p-3">
-        <button
-          type="button"
-          onClick={() => go({ type: 'dashboard' })}
-          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-            view.type === 'dashboard'
-              ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-              : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-          }`}
-        >
-          <LayoutDashboard className="h-4 w-4 shrink-0" />
-          <span className="truncate">Sākums</span>
-        </button>
-
-        <div className="pt-3 pb-1 px-3 text-[11px] font-semibold text-[var(--text-muted)]">
-          Mācību tēmas
-        </div>
-
-        {CURRICULUM_MODULES.map((mod) => {
-          const active = view.type === 'module' && view.moduleId === mod.id;
-          const done = completedModules.includes(mod.id);
-          return (
-            <button
-              key={mod.id}
-              type="button"
-              onClick={() => go({ type: 'module', moduleId: mod.id })}
-              className={`group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors ${
-                active
-                  ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-              }`}
-            >
-              <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                {done ? (
-                  <CheckCircle2 className="h-4 w-4 text-[var(--accent-secondary)]" />
-                ) : (
-                  `${String(mod.id).padStart(2, '0')}.`
-                )}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug">
-                {mod.shortTitle}
-              </span>
-            </button>
-          );
-        })}
-
-        <div className="pt-3 pb-1 px-3 text-[11px] font-semibold text-[var(--text-muted)]">
-          Resursi
-        </div>
-
-        <button
-          type="button"
-          onClick={() => go({ type: 'glossary' })}
-          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-            view.type === 'glossary'
-              ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-              : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-          }`}
-        >
-          <BookMarked className="h-4 w-4 shrink-0" />
-          <span className="truncate">LV / EN Vārdnīca</span>
-        </button>
-      </nav>
-    </div>
-  );
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const { completedModules, totalModules, progressPercent } = useProgress();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
-      {/* Clean 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] no-print">
-        <div className="flex h-15 items-center justify-between gap-8 px-4 sm:px-6">
-          {/* Zone 1: Brand Title */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] lg:hidden"
-              aria-label="Atvērt navigāciju"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ type: 'dashboard' })}
-              className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 sm:text-lg"
-            >
-              Mākslīgā intelekta pamati
-            </button>
-          </div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <nav aria-label="Kursa navigācija" className="flex-1 overflow-y-auto px-4 py-6">
+        {[
+          { href: '/', icon: LayoutGrid, label: 'Pārskats' },
+          { href: '/vardnica', icon: BookOpenText, label: 'Vārdnīca' },
+        ].map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} onNavigate={onNavigate} aria-current={pathname === href ? 'page' : undefined}
+            className="nav-item mb-1">
+            <Icon size={19} />{label}
+          </Link>
+        ))}
 
-          {/* Zone 2: Concise single-line nav links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-muted)]">
-            <button
-              type="button"
-              onClick={() => go({ type: 'dashboard' })}
-              className={`transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 ${
-                view.type === 'dashboard' ? 'text-[var(--accent-primary)]' : ''
-              }`}
-            >
-              Pārskats
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ type: 'module', moduleId: activeModuleId })}
-              className={`transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 ${
-                view.type === 'module' ? 'text-[var(--accent-primary)]' : ''
-              }`}
-            >
-              Moduļi
-            </button>
-            <button
-              type="button"
-              onClick={() => go({ type: 'glossary' })}
-              className={`transition-colors hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 ${
-                view.type === 'glossary' ? 'text-[var(--accent-primary)]' : ''
-              }`}
-            >
-              Vārdnīca
-            </button>
-          </nav>
-
-          {/* Zone 3: 1 Primary Action */}
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setGuideOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Studiju ceļvedis</span>
-            </button>
-          </div>
+        <div className="mt-5 mb-2 border-t border-[var(--border-hairline)] px-3 pt-6 text-[11px] font-bold tracking-[0.13em] text-[var(--text-muted)] uppercase">
+          Kursa moduļi
         </div>
-      </header>
+        {CURRICULUM_MODULES.map((lesson) => {
+          const href = `/moduli/${lesson.slug}`;
+          const done = completedModules.includes(lesson.id);
+          return (
+            <Link key={lesson.id} href={href} prefetch={false} onNavigate={onNavigate}
+              aria-current={pathname === href ? 'page' : undefined} className="nav-item">
+              <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums ${
+                done ? 'bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]' :
+                pathname === href ? 'bg-[var(--accent-primary)] text-[var(--on-accent-primary)]' :
+                'border border-[var(--border-hairline)] text-[var(--text-muted)]'
+              }`}>
+                {done ? <><Check size={15} strokeWidth={2.5} /><span className="sr-only">{lesson.id}. modulis apgūts</span></> : lesson.id}
+              </span>
+              {lesson.shortTitle}
+            </Link>
+          );
+        })}
+      </nav>
 
-      <div className="flex flex-1">
-        {/* Desktop Collapsible Curriculum Sidebar */}
-        <aside
-          className={`hidden shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-all duration-200 lg:block no-print ${
-            sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-72'
-          }`}
-        >
-          <div className="sticky top-15 h-[calc(100vh-3.75rem)]">{sidebarContent}</div>
+      <div className="mx-6 border-t border-[var(--border-hairline)] py-6">
+        <div className="flex items-center justify-between text-sm font-semibold">
+          Kursa progress
+          <span className="text-[var(--accent-primary)] tabular-nums">{progressPercent}%</span>
+        </div>
+        <div role="progressbar" aria-label="Kursa progress" aria-valuenow={progressPercent}
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div className="h-full rounded-full bg-[var(--accent-primary)] transition-[width]" style={{ width: `${progressPercent}%` }} />
+        </div>
+        <p className="mt-2 text-sm text-[var(--text-muted)]">Apgūti {completedModules.length} no {totalModules} moduļiem</p>
+      </div>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { resolvedTheme, setPreference } = useTheme();
+  const { lastVisitedModule, storageError } = useProgress();
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState<'navigation' | 'guide' | 'settings' | null>(null);
+  const close = () => setDrawer(null);
+  const pathname = usePathname();
+  const active = CURRICULUM_MODULES.find((lesson) => pathname === `/moduli/${lesson.slug}`);
+  const isDark = resolvedTheme === 'dark';
+
+  return (
+    <div className="flex min-h-dvh">
+      <a href="#saturs" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-[var(--bg-surface)] focus:p-4">Pāriet uz saturu</a>
+      {!collapsed && (
+        <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:flex no-print">
+          <div className="flex h-17 shrink-0 items-center border-b border-[var(--border-hairline)] px-6"><Brand /></div>
+          <Sidebar />
         </aside>
+      )}
 
-        {/* Mobile Drawer Sidebar */}
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-40 flex lg:hidden no-print">
-            <div
-              className="fixed inset-0 bg-black/40"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-hidden="true"
-            />
-            <aside className="relative z-10 h-full w-72 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
-              {sidebarContent}
-            </aside>
-          </div>
-        )}
-
-        {/* Main Workspace Area */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Workspace Reading Comfort Toolbar */}
-          <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-2 sm:px-6 no-print">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed((c) => !c)}
-                  className="hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] lg:inline-flex"
-                  title={sidebarCollapsed ? 'Rādīt satura rādītāju' : 'Paslēpt satura rādītāju'}
-                >
-                  {sidebarCollapsed ? (
-                    <PanelLeftOpen className="h-4 w-4" />
-                  ) : (
-                    <PanelLeftClose className="h-4 w-4" />
-                  )}
-                  <span>{sidebarCollapsed ? 'Satura rādītājs' : 'Sakļaut joslu'}</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Theme switcher */}
-                <div
-                  className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
-                  role="group"
-                  aria-label="Krāsu tēma"
-                >
-                  {(
-                    [
-                      { id: 'light', label: 'Gaišais', icon: Sun },
-                      { id: 'dark', label: 'Tumšais', icon: Moon },
-                      { id: 'system', label: 'Sistēma', icon: Monitor },
-                    ] as { id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }[]
-                  ).map(({ id, label, icon: Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setPreference(id)}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                        preference === id
-                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                      }`}
-                      title={label}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">{label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Font size switcher */}
-                <div
-                  className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
-                  role="group"
-                  aria-label="Teksta izmērs"
-                >
-                  {(
-                    [
-                      { id: 'sm', label: 'A-' },
-                      { id: 'md', label: 'A' },
-                      { id: 'lg', label: 'A+' },
-                    ] as { id: FontScale; label: string }[]
-                  ).map(({ id, label }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setFontScale(id)}
-                      className={`rounded-md px-2 py-1 font-mono text-xs font-medium transition-colors ${
-                        fontScale === id
-                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Reduced Motion toggle */}
-                <button
-                  type="button"
-                  onClick={() => setReducedMotion(!reducedMotion)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                    reducedMotion
-                      ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                  title="Samazināt 2D un 3D animācijas"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>{reducedMotion ? 'Kustības apturētas' : 'Mierīgs režīms'}</span>
-                </button>
-              </div>
-            </div>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 sm:h-17 sm:px-6 lg:px-8 no-print">
+          <button type="button" className="icon-button lg:hidden" aria-label="Atvērt navigāciju" onClick={() => setDrawer('navigation')}>
+            <Menu size={21} />
+          </button>
+          <div className={collapsed ? 'flex' : 'flex lg:hidden'}><Brand /></div>
+          <button type="button" onClick={() => setCollapsed(!collapsed)}
+            aria-expanded={!collapsed} title={collapsed ? 'Rādīt satura rādītāju' : 'Sakļaut joslu'}
+            className="icon-button hidden lg:inline-flex">
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+          </button>
+          <div className="ml-1 hidden min-w-0 items-center gap-2 border-l border-[var(--border-hairline)] pl-5 text-[15px] font-semibold lg:flex">
+            {active ? <>
+              <Link href="/" className="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">Pārskats</Link>
+              <ChevronRight className="shrink-0 text-[var(--text-muted)]" size={15} />
+              <span className="truncate">{active.id}. modulis</span>
+            </> : pathname === '/vardnica' ? 'Vārdnīca' : 'Kursa pārskats'}
           </div>
 
-          <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10">{children}</main>
-        </div>
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
+            <button type="button" className="icon-button" title={isDark ? 'Gaišā tēma' : 'Tumšā tēma'}
+              onClick={() => setPreference(isDark ? 'light' : 'dark')}>
+              {isDark ? <Sun size={20} /> : <Moon size={19} />}
+            </button>
+            <button type="button" className="icon-button" title="Iestatījumi" onClick={() => setDrawer('settings')}>
+              <Settings2 size={20} />
+            </button>
+            <button type="button" aria-label="Studiju ceļvedis" onClick={() => setDrawer('guide')}
+              className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary-soft)] px-2.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:bg-[var(--bg-subtle)] sm:ml-3 sm:px-4">
+              <BookOpen size={18} /><span className="hidden sm:inline">Studiju ceļvedis</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="saturs" tabIndex={-1} className="mx-auto max-w-[1240px] px-4 py-5 outline-none sm:px-7 sm:py-8 xl:px-10">
+          {storageError && <p role="alert" className="mb-5 rounded-xl bg-[var(--accent-error-soft)] p-4 text-[var(--accent-error)]">
+            Neizdevās saglabāt izmaiņas pārlūkprogrammā. Pirms lapas pārlādes nokopējiet piezīmes.
+          </p>}
+          {children}
+        </main>
       </div>
 
-      <StudyGuideDrawer
-        open={guideOpen}
-        onClose={() => setGuideOpen(false)}
-        activeModuleId={activeModuleId}
-      />
+      {drawer === 'navigation' && <Drawer title="Navigācija" left onClose={close}><Sidebar onNavigate={close} /></Drawer>}
+      {drawer === 'guide' && <StudyGuideDrawer onClose={close} activeModuleId={active?.id ?? lastVisitedModule ?? 1} />}
+      {drawer === 'settings' && <SettingsDrawer onClose={close} />}
     </div>
   );
 }

@@ -114,7 +114,7 @@ export function Module4Lab() {
             </div>
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 shrink-0 rounded-full bg-[var(--border-hairline)]" />
-              <span className="text-[var(--text-muted)]">Veseli − ({stats.tn})</span>
+              <span className="text-[var(--text-muted)]">Patiesi − ({stats.tn})</span>
             </div>
           </div>
         </div>
@@ -188,7 +188,7 @@ export function Module4Lab() {
               />
             </div>
             <p className="mt-2 text-[11px] leading-snug text-[var(--text-muted)]">
-              No visiem <strong>{stats.tp + stats.fp}</strong> pozitīvajiem rezultātiem (zaļie + dzeltenie punkti) tikai <strong>{stats.tp}</strong> ir patiesi.
+              Diagrammā skaits ir noapaļots līdz veseliem punktiem. No {stats.tp + stats.fp} pozitīvajiem rezultātiem {stats.tp} ir patiesi pozitīvi. Procenti aprēķināti bez šīs noapaļošanas.
             </p>
           </div>
         </div>

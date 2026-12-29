@@ -235,7 +235,7 @@ export function Module4Scene() {
         NODE_DEFS.forEach((n) => {
           const item = cylinders.get(n.id)!;
           const target = Math.max(0.03, beliefsRef.current[n.id]);
-          item.currentVal = THREE.MathUtils.damp(item.currentVal, target, 6, Math.max(delta, 0.016));
+          item.currentVal = isPlaying ? THREE.MathUtils.damp(item.currentVal, target, 6, Math.max(delta, 0.016)) : target;
           item.liquid.scale.y = item.currentVal;
           const observed = evidenceRef.current[n.id] === true;
           item.ringMat.emissiveIntensity = observed ? 0.85 : 0.1;
@@ -285,7 +285,7 @@ export function Module4Scene() {
                 onClick={() => toggleEvidence(n.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
                   active
-                    ? 'bg-[var(--accent-warm)] text-white'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent-primary)]'
                     : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
                 }`}
               >

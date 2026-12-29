@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { getModuleById } from '@/data/curriculum';
 import { LessonTemplate } from '@/components/layout/LessonTemplate';
 import { Module1Lab } from '@/components/labs2d/Module1Lab';
@@ -12,27 +13,46 @@ import { Module6Lab } from '@/components/labs2d/Module6Lab';
 import { Module7Lab } from '@/components/labs2d/Module7Lab';
 import { Module8Lab } from '@/components/labs2d/Module8Lab';
 import { Module9Lab } from '@/components/labs2d/Module9Lab';
-import { Module1Scene } from '@/components/scenes3d/Module1Scene';
-import { Module2Scene } from '@/components/scenes3d/Module2Scene';
-import { Module3Scene } from '@/components/scenes3d/Module3Scene';
-import { Module4Scene } from '@/components/scenes3d/Module4Scene';
-import { Module5Scene } from '@/components/scenes3d/Module5Scene';
-import { Module6Scene } from '@/components/scenes3d/Module6Scene';
-import { Module7Scene } from '@/components/scenes3d/Module7Scene';
-import { Module8Scene } from '@/components/scenes3d/Module8Scene';
-import { Module9Scene } from '@/components/scenes3d/Module9Scene';
 
-interface ModuleViewProps {
-  moduleId: number;
-  onNavigateModule: (id: number) => void;
-  onGoDashboard: () => void;
+const Module1Scene = dynamic(() => import('@/components/scenes3d/Module1Scene').then((m) => m.Module1Scene));
+const Module2Scene = dynamic(() => import('@/components/scenes3d/Module2Scene').then((m) => m.Module2Scene));
+const Module3Scene = dynamic(() => import('@/components/scenes3d/Module3Scene').then((m) => m.Module3Scene));
+const Module4Scene = dynamic(() => import('@/components/scenes3d/Module4Scene').then((m) => m.Module4Scene));
+const Module5Scene = dynamic(() => import('@/components/scenes3d/Module5Scene').then((m) => m.Module5Scene));
+const Module6Scene = dynamic(() => import('@/components/scenes3d/Module6Scene').then((m) => m.Module6Scene));
+const Module7Scene = dynamic(() => import('@/components/scenes3d/Module7Scene').then((m) => m.Module7Scene));
+const Module8Scene = dynamic(() => import('@/components/scenes3d/Module8Scene').then((m) => m.Module8Scene));
+const Module9Scene = dynamic(() => import('@/components/scenes3d/Module9Scene').then((m) => m.Module9Scene));
+
+function DeferredScene({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '350px' });
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  // Loading Three.js must not suspend the lesson while a learner types notes.
+  const loading = (
+    <div className="grid min-h-[480px] place-items-center rounded-xl bg-[var(--bg-subtle)] text-sm text-[var(--text-muted)] sm:min-h-[590px]">
+      Ielādē 3D skatu…
+    </div>
+  );
+  return (
+    <div ref={ref}>
+      <Suspense fallback={loading}>{ready ? children : loading}</Suspense>
+    </div>
+  );
 }
 
-export function ModuleView({
-  moduleId,
-  onNavigateModule,
-  onGoDashboard,
-}: ModuleViewProps) {
+export function ModuleView({ moduleId }: { moduleId: number }) {
   // Synchronized 2D <-> 3D states for Module 2 and Module 5
   const [m2Algo, setM2Algo] = useState<'bfs' | 'dfs' | 'astar'>('astar');
   const [m5Temp, setM5Temp] = useState<number>(26);
@@ -99,9 +119,7 @@ export function ModuleView({
       key={moduleData.id}
       moduleData={moduleData}
       lab2d={lab2d}
-      scene3d={scene3d}
-      onNavigateModule={onNavigateModule}
-      onGoDashboard={onGoDashboard}
+      scene3d={<DeferredScene>{scene3d}</DeferredScene>}
     />
   );
 }

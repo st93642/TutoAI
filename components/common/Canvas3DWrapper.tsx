@@ -140,12 +140,12 @@ function disposeMaterial(mat: THREE.Material) {
   mat.dispose();
 }
 
-function detectSoftwareWebGL(): boolean {
+function detectSoftwareWebGL(): boolean | null {
   if (typeof document === 'undefined') return true;
   try {
     const probeCanvas = document.createElement('canvas');
-    const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-    if (!gl) return true;
+    const gl = probeCanvas.getContext('webgl2');
+    if (!gl) return null;
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) ?? '');
@@ -154,6 +154,19 @@ function detectSoftwareWebGL(): boolean {
   } catch {
     return true;
   }
+}
+
+function UnavailableScene({ title }: { title: string }) {
+  return (
+    <div role="status" className="flex flex-col items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-12 text-center">
+      <Box className="mb-3 size-8 text-[var(--text-muted)]" />
+      <p className="font-display font-semibold">3D skats pašlaik nav pieejams</p>
+      <p className="mt-2 max-w-md text-sm text-[var(--text-muted)]">
+        Neizdevās ielādēt modeli “{title}”. Pārbaudiet, vai pārlūkprogrammā ir iespējots WebGL 2.
+        Varat turpināt ar 2D laboratoriju un pašpārbaudi.
+      </p>
+    </div>
+  );
 }
 
 class CanvasErrorBoundary extends Component<
@@ -171,17 +184,7 @@ class CanvasErrorBoundary extends Component<
 
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6 text-center">
-          <Box className="mb-3 h-8 w-8 text-[var(--text-muted)]" />
-          <p className="font-display text-base font-semibold text-[var(--text-primary)]">
-            3D skats pašlaik nav pieejams
-          </p>
-          <p className="mt-1 max-w-md text-sm text-[var(--text-muted)]">
-            Jūsu pārlūkprogrammā WebGL konteksts tika apturēts ({this.props.title}). Pārējās 2D laboratorijas un mācību materiāli darbojas pilnā apjomā.
-          </p>
-        </div>
-      );
+      return <UnavailableScene title={this.props.title} />;
     }
     return this.props.children;
   }
@@ -205,9 +208,10 @@ function Canvas3DInner({
   defaultTarget = [0, 0.5, 0],
   buildScene,
   dockControls,
-  heightClass = 'h-[430px] sm:h-[480px]',
+  heightClass = 'h-[330px] sm:h-[460px]',
   statusText,
-}: Canvas3DWrapperProps) {
+  isSoftwareGl,
+}: Canvas3DWrapperProps & { isSoftwareGl: boolean }) {
   const { palette, reducedMotion } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -255,7 +259,6 @@ function Canvas3DInner({
     const container = containerRef.current;
     if (!mount || !container) return;
 
-    const isSoftwareGl = detectSoftwareWebGL();
     const width = Math.max(mount.clientWidth, 320);
     const height = Math.max(mount.clientHeight, 320);
 
@@ -278,7 +281,7 @@ function Canvas3DInner({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
@@ -288,7 +291,9 @@ function Canvas3DInner({
 
     // Studio RoomEnvironment reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const room = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(room, 0.04);
+    room.dispose();
     scene.environment = envTarget.texture;
     pmrem.dispose();
 
@@ -350,7 +355,8 @@ function Canvas3DInner({
     let frameId = 0;
     let disposed = false;
     let visible = true;
-    const clock = new THREE.Clock();
+    let lastFrame = performance.now();
+    let elapsed = 0;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -439,11 +445,14 @@ function Canvas3DInner({
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
 
+    let lost = false;
     const onContextLost = (e: Event) => {
       e.preventDefault();
+      lost = true;
       setContextLost(true);
     };
     const onContextRestored = () => {
+      lost = false;
       setContextLost(false);
       requestRender();
     };
@@ -462,8 +471,10 @@ function Canvas3DInner({
       const w = Math.max(Math.floor(entry.contentRect.width), 280);
       const h = Math.max(Math.floor(entry.contentRect.height), 260);
       camera.aspect = w / h;
+      // Preserve horizontal space on narrow screens so the model stays in frame.
+      camera.zoom = Math.min(1, camera.aspect / 1.2);
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
       requestRender();
     });
     resizeObserver.observe(mount);
@@ -473,7 +484,7 @@ function Canvas3DInner({
       (entries) => {
         visible = entries[0]?.isIntersecting ?? true;
         if (visible && !disposed) {
-          clock.getDelta();
+          lastFrame = performance.now();
           requestRender();
         }
       },
@@ -484,9 +495,11 @@ function Canvas3DInner({
     function tick() {
       if (disposed) return;
       scheduled = false;
-      const rawDelta = clock.getDelta();
-      const delta = Math.min(rawDelta, 0.05);
-      const elapsed = clock.getElapsedTime();
+      if (!visible || lost) return;
+      const now = performance.now();
+      const delta = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+      if (isPlayingRef.current) elapsed += delta;
 
       let camAnimating = false;
       if (camGoalPos && camGoalTarget) {
@@ -510,7 +523,7 @@ function Canvas3DInner({
       renderer.render(scene, camera);
 
       const keepLooping = visible && (isPlayingRef.current || camAnimating);
-      if (keepLooping) {
+      if (keepLooping && !scheduled) {
         scheduled = true;
         if (isSoftwareGl) {
           afterDraw(tick);
@@ -540,11 +553,14 @@ function Canvas3DInner({
       disposeObject3D(scene);
       envTarget.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
+      requestRenderRef.current = null;
+      resetCamFnRef.current = null;
       sceneRef.current = null;
       controllerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buildScene]);
+  }, [buildScene, isSoftwareGl]);
 
   // Kick loop when user toggles Play
   useEffect(() => {
@@ -554,85 +570,37 @@ function Canvas3DInner({
   }, [isPlaying]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] ${heightClass}`}
-    >
-      {/* Dedicated WebGL mount node outside React HUD */}
-      <div ref={mountRef} className="h-full w-full" />
-
-      {/* Minimal top-left title & hint */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[75%]">
-        <div
-          className="inline-block rounded-lg border border-[var(--border-hairline)] px-3 py-1.5"
-          style={{
-            backgroundColor: palette.isDark ? 'rgba(23, 30, 40, 0.9)' : 'rgba(255, 255, 255, 0.92)',
-          }}
-        >
-          <p className="font-display text-xs font-semibold text-[var(--text-primary)]">{title}</p>
-          <p className="text-[11px] text-[var(--text-muted)]">{statusText ?? hint}</p>
-        </div>
+    <div ref={containerRef} className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <div className="border-b border-[var(--border-hairline)] px-4 py-3">
+        <p className="font-display text-sm font-semibold">{title}</p>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">{statusText ?? hint}</p>
+      </div>
+      <div className="relative">
+        <div ref={mountRef} role="img" aria-label={title} className={`w-full bg-[var(--bg-page)] ${heightClass}`} />
+        {contextLost && (
+          <div className="absolute inset-0 grid place-items-center bg-[var(--bg-subtle)]" role="status">
+            Atjauno 3D skatu…
+          </div>
+        )}
       </div>
 
-      {contextLost && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[var(--bg-subtle)] p-6 text-center">
-          <p className="text-sm text-[var(--text-muted)]">
-            Atjauno 3D skatu...
-          </p>
-        </div>
-      )}
-
-      {/* Collapsible Bottom Control Dock (solid/rgba surface, no backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex flex-col items-center">
-        <button
-          type="button"
-          onClick={() => setDockOpen((v) => !v)}
-          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-          style={{
-            backgroundColor: palette.isDark ? 'rgba(23, 30, 40, 0.94)' : 'rgba(255, 255, 255, 0.95)',
-          }}
-        >
-          {dockOpen ? (
-            <>
-              <ChevronDown className="h-3.5 w-3.5" />
-              <span>Paslēpt vadību</span>
-            </>
-          ) : (
-            <>
-              <ChevronUp className="h-3.5 w-3.5" />
-              <span>Rādīt vadību</span>
-            </>
-          )}
+      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border-hairline)] p-3">
+        {dockControls && (
+          <button type="button" className="scene-action" aria-expanded={dockOpen} onClick={() => setDockOpen(!dockOpen)}>
+            {dockOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            {dockOpen ? 'Paslēpt vadību' : 'Rādīt vadību'}
+          </button>
+        )}
+        <button type="button" className="scene-action" onClick={() => setPlayState({ reduced: reducedMotion, playing: !isPlaying })}>
+          {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+          {isPlaying ? 'Pauze' : 'Atskaņot'}
         </button>
-
-        {dockOpen && (
-          <div
-            className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--border-hairline)] px-3 py-2 shadow-sm"
-            style={{
-              backgroundColor: palette.isDark ? 'rgba(23, 30, 40, 0.95)' : 'rgba(255, 255, 255, 0.96)',
-            }}
-          >
+        <button type="button" className="scene-action" onClick={() => resetCamFnRef.current?.()}>
+          <RotateCcw size={15} /> Atiestatīt skatu
+        </button>
+        {dockOpen && dockControls && (
+          <div className="order-first flex w-full flex-wrap justify-center [&>div]:flex-wrap [&>div]:justify-center [&_button]:min-h-9">
             {dockControls}
-
-            <div className="flex items-center gap-1.5 border-l border-[var(--border-hairline)] pl-2">
-              <button
-                type="button"
-                onClick={() => setPlayState({ reduced: reducedMotion, playing: !isPlaying })}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
-              >
-                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                <span>{isPlaying ? 'Pauze' : 'Atskaņot'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => resetCamFnRef.current?.()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
-                title="Atiestatīt kameru"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Atiestatīt skatu</span>
-              </button>
-            </div>
           </div>
         )}
       </div>
@@ -641,9 +609,11 @@ function Canvas3DInner({
 }
 
 export function Canvas3DWrapper(props: Canvas3DWrapperProps) {
+  const [isSoftwareGl] = useState(detectSoftwareWebGL);
+  if (isSoftwareGl === null) return <UnavailableScene title={props.title} />;
   return (
     <CanvasErrorBoundary title={props.title}>
-      <Canvas3DInner {...props} />
+      <Canvas3DInner {...props} isSoftwareGl={isSoftwareGl} />
     </CanvasErrorBoundary>
   );
 }
