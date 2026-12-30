@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
-import { coursePreview, webOrigin } from '@/lib/social-preview';
+import { coursePreview, previewImages, webOrigin } from '@/lib/social-preview';
 import { themeInitScript } from '@/lib/theme-init';
 import { AppShell } from '@/components/layout/AppShell';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -31,15 +31,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 // AI Studio may supply APP_URL at startup, after the build has finished.
 export async function generateMetadata(): Promise<Metadata> {
+  await connection();
   const configured = webOrigin(process.env.APP_URL);
-  if (configured) return { ...courseMetadata, metadataBase: configured };
-
-  const request = await headers();
-  const host = request.get('host');
-  const protocol = request.get('x-forwarded-proto') === 'http' ? 'http' : 'https';
   return {
-    ...courseMetadata,
-    metadataBase: host ? webOrigin(`${protocol}://${host}`) : undefined,
+    ...getCourseMetadata(),
+    ...(configured ? { metadataBase: configured } : {}),
   };
 }
 
@@ -57,41 +53,44 @@ const COURSE_JSON_LD = {
   },
 };
 
-const courseMetadata: Metadata = {
-  icons: { icon: '/favicon.ico' },
-  title: {
-    default: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
-    template: '%s · TutoAI',
-  },
-  description:
-    'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 9 moduļiem, 2D laboratorijām, 3D vizualizācijām un LV/EN terminu vārdnīcu.',
-  keywords: [
-    'mākslīgais intelekts',
-    'mašīnmācīšanās',
-    'neironu tīkli',
-    'MI pamati',
-    'interaktīvs kurss',
-    'TutoAI',
-  ],
-  openGraph: {
-    images: [coursePreview],
-    title: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
+function getCourseMetadata(): Metadata {
+  return {
+    icons: { icon: '/favicon.ico' },
+    title: {
+      default: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
+      template: '%s · TutoAI',
+    },
     description:
-      'Interaktīva mācību vide iesācējiem ar 9 moduļiem, 2D un 3D laboratorijām un LV/EN terminu vārdnīcu.',
-    siteName: 'TutoAI',
-    locale: 'lv_LV',
-    type: 'website',
-  },
-  twitter: {
-    images: [coursePreview],
-    card: 'summary_large_image',
-    title: 'Mākslīgā intelekta pamati · TutoAI',
-    description:
-      'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 2D un 3D vizualizācijām.',
-  },
-};
+      'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 9 moduļiem, 2D laboratorijām, 3D vizualizācijām un LV/EN terminu vārdnīcu.',
+    keywords: [
+      'mākslīgais intelekts',
+      'mašīnmācīšanās',
+      'neironu tīkli',
+      'MI pamati',
+      'interaktīvs kurss',
+      'TutoAI',
+    ],
+    openGraph: {
+      images: previewImages(),
+      title: 'Mākslīgā intelekta pamati — Interaktīvs mācību ceļvedis',
+      description:
+        'Interaktīva mācību vide iesācējiem ar 9 moduļiem, 2D un 3D laboratorijām un LV/EN terminu vārdnīcu.',
+      siteName: 'TutoAI',
+      locale: 'lv_LV',
+      type: 'website',
+    },
+    twitter: {
+      images: previewImages(),
+      card: 'summary_large_image',
+      title: 'Mākslīgā intelekta pamati · TutoAI',
+      description:
+        'Interaktīvs mācību ceļvedis mākslīgā intelekta pamatos ar 2D un 3D vizualizācijām.',
+    },
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
     <html
       lang="lv"
@@ -100,6 +99,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {!webOrigin(process.env.APP_URL) && (
+          <>
+            <meta property="og:image" content={coursePreview.url} />
+            <meta property="og:image:width" content={String(coursePreview.width)} />
+            <meta property="og:image:height" content={String(coursePreview.height)} />
+            <meta property="og:image:alt" content={coursePreview.alt} />
+            <meta name="twitter:image" content={coursePreview.url} />
+          </>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSE_JSON_LD) }}

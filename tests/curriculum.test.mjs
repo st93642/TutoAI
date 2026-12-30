@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -18,7 +19,7 @@ const { getPracticeQuestions } = require('../data/quiz-bank.ts');
 const { CONCEPT_CARDS } = require('../data/concept-cards.ts');
 const { LESSON_SOURCES } = require('../data/lesson-sources.ts');
 const { fitLinearClassifier } = require('../lib/linear-classifier.ts');
-const { coursePreview, webOrigin } = require('../lib/social-preview.ts');
+const { coursePreview, webOrigin, previewImages } = require('../lib/social-preview.ts');
 
 const visualSource = readFileSync(new URL('../components/common/QuizVisual.tsx', import.meta.url), 'utf8');
 const glossaryIds = new Set(GLOSSARY_ENTRIES.map(entry => entry.id));
@@ -26,7 +27,12 @@ const allQuestionIds = new Set();
 
 test('social cards use the public app origin and ignore unconfigured URLs', () => {
   const origin = webOrigin('https://course.example:8443/path?preview=1');
-  assert.equal(new URL(coursePreview.url, origin).href, 'https://course.example:8443/assets/course-preview.png');
+  assert.equal(origin.origin, 'https://course.example:8443');
+  assert.equal(previewImages('https://course.example:8443/path?preview=1')[0].url, 'https://course.example:8443/assets/course-preview.png');
+  assert.equal(siteUrl('/', 'https://course.example:8443'), 'https://course.example:8443');
+  assert.equal(siteUrl('/vardnica', undefined), '/vardnica');
+  assert.deepEqual(previewImages(undefined), []);
+  assert.equal(coursePreview.url, '/assets/course-preview.png');
   assert.equal(webOrigin('http://localhost:3000').origin, 'http://localhost:3000');
   for (const value of [undefined, '', 'MY_APP_URL', '/relative', 'file:///local']) {
     assert.equal(webOrigin(value), undefined);
@@ -174,4 +180,133 @@ test('a quota failure keeps typed notes in memory and retries the next write', (
   store.update(() => DEFAULT_STATE);
   assert.equal(stored, null);
   assert.equal(store.getSnapshot().value, DEFAULT_STATE);
+});
+
+
+const Module = require('node:module');
+const path = require('node:path');
+const { fileURLToPath } = require('node:url');
+const { siteUrl } = require('../lib/social-preview.ts');
+
+async function withAppUrl(value, fn) {
+  const previous = process.env.APP_URL;
+  if (value === undefined) delete process.env.APP_URL;
+  else process.env.APP_URL = value;
+  try {
+    return await fn();
+  } finally {
+    if (previous === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = previous;
+  }
+}
+
+// Load server modules with framework and UI imports stubbed out.
+function loadServerModule(relative, requestHeaders = {}) {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const cache = new Map();
+
+  function load(filename) {
+    if (cache.has(filename)) return cache.get(filename).exports;
+    const mod = new Module(filename);
+    mod.filename = filename;
+    mod.paths = [];
+    cache.set(filename, mod);
+
+    mod.require = (id) => {
+      if (id === 'next/server') return { connection: async () => {} };
+      if (id === 'next/headers') return { headers: async () => new Headers(requestHeaders) };
+      if (id === 'next/font/google') {
+        const font = () => ({ variable: '' });
+        return { JetBrains_Mono: font, Plus_Jakarta_Sans: font, Source_Sans_3: font };
+      }
+      if (id === 'next/navigation') return { notFound() { throw new Error('not found'); } };
+      if (id.endsWith('.css')) return {};
+      if (id.startsWith('@/components/') || id.startsWith('@/context/')) {
+        return new Proxy({}, { get: () => () => null });
+      }
+      if (id.startsWith('@/') || id.startsWith('.')) {
+        const base = id.startsWith('@/') ? path.join(root, id.slice(2)) : path.resolve(path.dirname(filename), id);
+        for (const ext of ['.ts', '.tsx']) {
+          if (fs.existsSync(base + ext)) return load(base + ext);
+        }
+      }
+      return require(id);
+    };
+
+    const output = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2017,
+        jsx: ts.JsxEmit.ReactJSX,
+        esModuleInterop: true,
+      },
+    }).outputText;
+    mod._compile(output, filename);
+    return mod.exports;
+  }
+
+  return load(path.join(root, relative));
+}
+
+test('a spoofed Host cannot change og:image, canonical URLs, robots or sitemap', async () => {
+  const spoofed = {
+    host: 'attacker.example',
+    'x-forwarded-host': 'attacker.example',
+    'x-forwarded-proto': 'https',
+  };
+  const layout = loadServerModule('app/layout.tsx', spoofed);
+  const home = loadServerModule('app/page.tsx', spoofed);
+  const modulePage = loadServerModule('app/moduli/[slug]/page.tsx', spoofed);
+  const glossary = loadServerModule('app/vardnica/page.tsx', spoofed);
+  const robots = loadServerModule('app/robots.ts', spoofed).default;
+  const sitemap = loadServerModule('app/sitemap.ts', spoofed).default;
+  const slug = CURRICULUM_MODULES[0].slug;
+
+  for (const value of ['https://example.test', undefined, 'MY_APP_URL']) {
+    await withAppUrl(value, async () => {
+      const root = await layout.generateMetadata();
+      const pages = [
+        await home.generateMetadata(),
+        await modulePage.generateMetadata({ params: Promise.resolve({ slug }) }),
+        await glossary.generateMetadata(),
+      ];
+      const result = { root, pages, robots: await robots(), sitemap: await sitemap(), tree: await layout.default({ children: null }) };
+      const serialized = JSON.stringify({
+        ...result,
+        tree: null,
+      });
+      assert.equal(serialized.includes('attacker.example'), false);
+      assert.equal(serialized.includes('localhost'), false);
+
+      if (value === 'https://example.test') {
+        assert.equal(root.metadataBase.origin, value);
+        assert.equal(root.openGraph.images[0].url, value + '/assets/course-preview.png');
+        assert.deepEqual(pages.map(page => page.alternates.canonical), [
+          value, value + '/moduli/' + slug, value + '/vardnica',
+        ]);
+        assert.equal(pages[1].openGraph.images[0].url, value + '/assets/course-preview.png');
+        assert.equal(result.robots.sitemap, value + '/sitemap.xml');
+        assert.equal(result.sitemap.length, CURRICULUM_MODULES.length + 2);
+        assert.ok(result.sitemap.every(entry => entry.url.startsWith(value)));
+      } else {
+        assert.equal(root.metadataBase, undefined);
+        assert.deepEqual(root.openGraph.images, []);
+        assert.deepEqual(pages.map(page => page.alternates.canonical), [
+          '/', '/moduli/' + slug, '/vardnica',
+        ]);
+        assert.equal(result.robots.sitemap, undefined);
+        assert.deepEqual(result.sitemap, []);
+
+        const tags = [];
+        const visit = (node) => {
+          if (Array.isArray(node)) return node.forEach(visit);
+          if (!node || typeof node !== 'object' || !node.props) return;
+          if (node.type === 'meta') tags.push(node.props);
+          visit(node.props.children);
+        };
+        visit(result.tree);
+        assert.equal(tags.find(tag => tag.property === 'og:image')?.content, '/assets/course-preview.png');
+      }
+    });
+  }
 });

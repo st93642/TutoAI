@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, BookOpenText, ChevronDown, Search, SearchX, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search, SearchX, X } from 'lucide-react';
 import { GLOSSARY_ENTRIES } from '@/data/glossary';
 import { CURRICULUM_MODULES, getModuleById } from '@/data/curriculum';
 
@@ -44,17 +44,7 @@ export function GlossaryView({ query = '', moduleId }: { query?: string; moduleI
   }, [query, moduleId]);
 
   return (
-    <div className="mx-auto max-w-5xl pb-12">
-      <header className="mb-6 flex items-start gap-4">
-        <span className="mt-1 hidden size-12 shrink-0 place-items-center rounded-2xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] sm:grid">
-          <BookOpenText size={24} />
-        </span>
-        <div>
-          <h1 className="text-[1.7rem] leading-tight font-bold tracking-tight sm:text-3xl">MI terminu vārdnīca</h1>
-          <p className="mt-2 text-base text-[var(--text-muted)]">Kursa termini latviešu un angļu valodā ar skaidrojumiem un piemēriem.</p>
-        </div>
-      </header>
-
+    <>
       <div role="search" aria-label="Terminu vārdnīca" className="flex flex-col gap-3 sm:flex-row">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
@@ -109,6 +99,6 @@ export function GlossaryView({ query = '', moduleId }: { query?: string; moduleI
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }
