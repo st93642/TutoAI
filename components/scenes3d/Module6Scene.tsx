@@ -211,6 +211,7 @@ export function Module6Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Kļūdas virsma ielejas formā, pa kuru bumbiņa ripo uz zemāko punktu, atstājot pēdas. Tās kustība ir atkarīga no izvēlētā mācīšanās ātruma."
       title="3D Gradienta nolaišanās kļūdas ielejā"
       statusText={`Mācīšanās ātrums η = ${lr.toFixed(2)} · ${lrLabel}`}
       defaultCamera={[6.2, 5.4, 6.6]}

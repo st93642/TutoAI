@@ -180,6 +180,7 @@ export function Module5Scene({ temp, humidity }: Module5SceneProps) {
 
   return (
     <Canvas3DWrapper
+      description="Krāsaina virsma attēlo ventilatora jaudu atkarībā no temperatūras un mitruma. Vertikāls marķieris rāda pašreizējo punktu un pārvietojas kopā ar 2D slīdņiem."
       title="3D Neskaidrās vadības virsma (sinhr. ar 2D slīdņiem)"
       statusText={`Aktīvais punkts: ${temp}°C · ${humidity}% mitrums → Ventilatora jauda ${fanSpeed}%`}
       defaultCamera={[6.4, 5.2, 6.8]}

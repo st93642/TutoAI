@@ -265,6 +265,7 @@ export function Module4Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Četri caurspīdīgi cilindri, kuru šķidruma līmenis rāda lietus, laistītāja, slapjas zāles un slidenas ietves ticamību. Lietus un laistītājs ietekmē slapju zāli, bet slapja zāle ietekmē slidenu ietvi. Novērojumus var mainīt ar pogām zem modeļa."
       title="Beijesa tīkls: klikšķiniet uz cilindra, lai fiksētu novērojumu"
       statusText={`Lietus ${Math.round(beliefs.rain * 100)}% · Laistītājs ${Math.round(
         beliefs.sprinkler * 100

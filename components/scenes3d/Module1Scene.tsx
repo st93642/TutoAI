@@ -280,6 +280,7 @@ export function Module1Scene() {
   return (
     <div className="space-y-3">
       <Canvas3DWrapper
+        description="Četras caurspīdīgas, cita citā ievietotas sfēras attēlo mākslīgo intelektu, mašīnmācīšanos, dziļo mācīšanos un ģeneratīvo mākslīgo intelektu. Slāni var izvēlēties ar pogām zem modeļa."
         title={`Slānis: ${current.name} (${current.en})`}
         statusText={`Piemēri: ${current.examples}`}
         defaultCamera={[6.2, 3.8, 7.2]}

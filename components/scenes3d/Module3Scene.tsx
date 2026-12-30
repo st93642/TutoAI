@@ -208,6 +208,7 @@ export function Module3Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Semantiskais tīkls, kurā jēdzienu mezgli ir hierarhiski savienoti ar to īpašībām. Izvēloties mezglu ar pogām zem modeļa, tiek izceltas tā saites un īpašības."
       title={`Mezgls: ${selectedNode.label}`}
       statusText={`Mantotās un tiešās īpašības: ${selectedNode.traits.join(' · ')}`}
       defaultCamera={[0.8, 2.2, 8.8]}

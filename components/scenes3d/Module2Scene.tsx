@@ -256,6 +256,7 @@ export function Module2Scene({ mode: externalMode }: { mode?: 'astar' | 'bfs' })
 
   return (
     <Canvas3DWrapper
+      description={mode === 'astar' ? 'Reljefs ar augstu centrālo kalnu, mazākiem pauguriem un ielejām starp sākuma un mērķa punktu. A* izvēlas ceļu caur ieleju ap kalnu.' : 'Reljefs ar augstu centrālo kalnu, mazākiem pauguriem un ielejām starp sākuma un mērķa punktu. BFS izplešas viļņveidīgi visos virzienos.'}
       title={
         mode === 'astar'
           ? 'A* heiristiskais ceļš ap augsto izmaksu kalnu'

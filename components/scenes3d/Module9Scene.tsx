@@ -303,6 +303,7 @@ export function Module9Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Maza sala ar ētikas centru vidū un četrām stacijām apkārt: slimnīca, autonomais transports, robotikas laboratorija un privātuma vairogs. Staciju var izvēlēties ar pogām zem modeļa."
       title={`Stacija: ${active.name}`}
       statusText={active.note}
       defaultCamera={[0, 5.8, 8.8]}

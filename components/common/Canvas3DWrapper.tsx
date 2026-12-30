@@ -1,10 +1,10 @@
 'use client';
 
-import React, { Component, useEffect, useRef, useState } from 'react';
+import React, { Component, useEffect, useId, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, Box } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, RotateCcw, Box, ZoomIn, ZoomOut } from 'lucide-react';
 import { ScenePalette, useTheme } from '@/context/ThemeContext';
 
 export interface SceneBuildContext {
@@ -236,8 +236,11 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
+type CameraAction = 'left' | 'right' | 'in' | 'out';
+
 interface Canvas3DWrapperProps {
   title: string;
+  description: string;
   hint?: string;
   defaultCamera?: [number, number, number];
   defaultTarget?: [number, number, number];
@@ -249,6 +252,7 @@ interface Canvas3DWrapperProps {
 
 function Canvas3DInner({
   title,
+  description,
   hint = 'Velciet ar peli, lai pagrieztu · Ritiniet, lai pietuvinātu',
   defaultCamera = [6, 4.5, 7],
   defaultTarget = [0, 0.5, 0],
@@ -277,6 +281,13 @@ function Canvas3DInner({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const controllerRef = useRef<SceneController | null>(null);
   const resetCamFnRef = useRef<(() => void) | null>(null);
+  const cameraActionRef = useRef<((action: CameraAction) => void) | null>(null);
+  const reducedMotionRef = useRef(reducedMotion);
+  const descriptionId = useId();
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
   const requestRenderRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -395,6 +406,24 @@ function Canvas3DInner({
     const cancelCamGoal = () => {
       camGoalPos = null;
       camGoalTarget = null;
+    };
+    // Keyboard and button controls move the camera immediately, without animation.
+    cameraActionRef.current = (action) => {
+      cancelCamGoal();
+      const offset = camera.position.clone().sub(controls.target);
+      if (action === 'left' || action === 'right') {
+        offset.applyAxisAngle(camera.up, action === 'left' ? Math.PI / 12 : -Math.PI / 12);
+      } else {
+        const distance = THREE.MathUtils.clamp(
+          offset.length() * (action === 'in' ? 0.8 : 1.25),
+          controls.minDistance,
+          controls.maxDistance
+        );
+        offset.setLength(distance);
+      }
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+      requestRender();
     };
     controls.addEventListener('start', cancelCamGoal);
 
@@ -550,7 +579,7 @@ function Canvas3DInner({
 
       let camAnimating = false;
       if (camGoalPos && camGoalTarget) {
-        const k = 1 - Math.exp(-6 * Math.max(delta, 0.016));
+        const k = reducedMotionRef.current ? 1 : 1 - Math.exp(-6 * Math.max(delta, 0.016));
         camera.position.lerp(camGoalPos, k);
         controls.target.lerp(camGoalTarget, k);
         if (
@@ -603,6 +632,7 @@ function Canvas3DInner({
       renderer.domElement.remove();
       requestRenderRef.current = null;
       resetCamFnRef.current = null;
+      cameraActionRef.current = null;
       sceneRef.current = null;
       controllerRef.current = null;
     };
@@ -623,7 +653,8 @@ function Canvas3DInner({
         <p className="mt-1 text-sm text-[var(--text-muted)]">{statusText ?? hint}</p>
       </div>
       <div className="relative">
-        <div ref={mountRef} role="img" aria-label={title} className={`w-full bg-[var(--bg-page)] ${heightClass}`} />
+        <div ref={mountRef} role="img" aria-label={title} aria-describedby={descriptionId} className={`w-full bg-[var(--bg-page)] ${heightClass}`} />
+        <p id={descriptionId} className="sr-only">{description}</p>
         {contextLost && (
           <div className="absolute inset-0 grid place-items-center bg-[var(--bg-subtle)]" role="status">
             Atjauno 3D skatu…
@@ -645,6 +676,20 @@ function Canvas3DInner({
         <button type="button" className="scene-action" onClick={() => resetCamFnRef.current?.()}>
           <RotateCcw size={15} aria-hidden="true" /> Atiestatīt skatu
         </button>
+        <div role="group" aria-label="Kameras vadība" className="flex w-full flex-wrap items-center justify-center gap-2">
+          <button type="button" className="scene-action" onClick={() => cameraActionRef.current?.('left')}>
+            <ChevronLeft size={16} aria-hidden="true" /> Pagriezt pa kreisi
+          </button>
+          <button type="button" className="scene-action" onClick={() => cameraActionRef.current?.('right')}>
+            <ChevronRight size={16} aria-hidden="true" /> Pagriezt pa labi
+          </button>
+          <button type="button" className="scene-action" onClick={() => cameraActionRef.current?.('in')}>
+            <ZoomIn size={15} aria-hidden="true" /> Pietuvināt
+          </button>
+          <button type="button" className="scene-action" onClick={() => cameraActionRef.current?.('out')}>
+            <ZoomOut size={15} aria-hidden="true" /> Attālināt
+          </button>
+        </div>
         {dockOpen && dockControls && (
           <div className="order-first flex w-full flex-wrap justify-center [&>div]:flex-wrap [&>div]:justify-center [&_button]:min-h-9">
             {dockControls}

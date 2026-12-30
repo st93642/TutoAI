@@ -41,7 +41,7 @@ export function LessonNavigation({ openCode }: { openCode: () => void }) {
   return (
     <nav ref={nav} className="lesson-nav no-print" aria-label="Moduļa sadaļas">
       {sections.map(({ id, icon: Icon, title, short }) => (
-        <a key={id} href={`#${id}`} aria-label={title} aria-current={current === id ? 'location' : undefined}
+        <a key={id} href={`#${id}`} aria-label={title.includes(short) ? title : `${short}, ${title}`} aria-current={current === id ? 'location' : undefined}
           onClick={id === 'code' ? openCode : undefined}>
           <Icon size={17} aria-hidden="true" />
           <span className="hidden sm:inline">{title}</span>

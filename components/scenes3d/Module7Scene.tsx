@@ -257,6 +257,7 @@ export function Module7Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Pieci secīgi neironu tīkla slāņi: ieejas pikseļu režģis, konvolūcija, apvienošana, blīvais slānis un prognoze. Gaismas signāli pāriet no viena slāņa uz nākamo līdz prognozētajam ciparam."
       title={`3D Dziļā tīkla plūsma · Atpazīts cipars: ${digit}`}
       statusText="Izvēlieties ieejas ciparu apakšējā joslā, lai redzētu aktivāciju kaskādi līdz prognozei"
       defaultCamera={[0.6, 3.2, 9.6]}

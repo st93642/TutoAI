@@ -211,7 +211,7 @@ export function Module3Lab() {
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs transition-colors ${
                     fired
                       ? 'border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-page)] opacity-75'
+                      : 'border-dashed border-[var(--border-hairline)] bg-[var(--bg-page)]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">

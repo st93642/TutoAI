@@ -172,6 +172,7 @@ export function Module8Scene() {
 
   return (
     <Canvas3DWrapper
+      description="Aptuveni 36 vārdi telpā sadalīti piecās nozīmes grupās: karaliskie vārdi, dzīvnieki, pilsētas, ēdiens un tehnoloģijas. Bultiņas parāda vektoru aprēķinu no vārdiem «Karalis», «Vīrietis» un «Sieviete» līdz vārdam «Karaliene»."
       title="3D Word2Vec semantiskā telpa (5 jēdzienu klasteri)"
       statusText="Vektoru aritmētika: Karalis − Vīrietis + Sieviete ≈ Karaliene (paralēli vektori telpā)"
       defaultCamera={[5.6, 3.1, 6.2]}
