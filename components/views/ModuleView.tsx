@@ -1,18 +1,40 @@
 'use client';
 
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { getModuleById } from '@/data/curriculum';
 import { LessonTemplate } from '@/components/layout/LessonTemplate';
-import { Module1Lab } from '@/components/labs2d/Module1Lab';
-import { Module2Lab } from '@/components/labs2d/Module2Lab';
-import { Module3Lab } from '@/components/labs2d/Module3Lab';
-import { Module4Lab } from '@/components/labs2d/Module4Lab';
-import { Module5Lab } from '@/components/labs2d/Module5Lab';
-import { Module6Lab } from '@/components/labs2d/Module6Lab';
-import { Module7Lab } from '@/components/labs2d/Module7Lab';
-import { Module8Lab } from '@/components/labs2d/Module8Lab';
-import { Module9Lab } from '@/components/labs2d/Module9Lab';
+
+const Module1Lab = dynamic(() => import('@/components/labs2d/Module1Lab').then((m) => m.Module1Lab));
+const Module2Lab = dynamic(() => import('@/components/labs2d/Module2Lab').then((m) => m.Module2Lab));
+const Module3Lab = dynamic(() => import('@/components/labs2d/Module3Lab').then((m) => m.Module3Lab));
+const Module4Lab = dynamic(() => import('@/components/labs2d/Module4Lab').then((m) => m.Module4Lab));
+const Module5Lab = dynamic(() => import('@/components/labs2d/Module5Lab').then((m) => m.Module5Lab));
+const Module6Lab = dynamic(() => import('@/components/labs2d/Module6Lab').then((m) => m.Module6Lab));
+const Module7Lab = dynamic(() => import('@/components/labs2d/Module7Lab').then((m) => m.Module7Lab));
+const Module8Lab = dynamic(() => import('@/components/labs2d/Module8Lab').then((m) => m.Module8Lab));
+const Module9Lab = dynamic(() => import('@/components/labs2d/Module9Lab').then((m) => m.Module9Lab));
+
+const subscribe = () => () => {};
+
+function LabBoundary({ children }: { children: React.ReactNode }) {
+  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  // Let the server send the lab inline so it remains visible without JavaScript.
+  // Client-side navigation gets its own loading placeholder.
+  const [clientBoundary] = useState(isClient);
+  if (!clientBoundary) return <>{children}</>;
+  return (
+    <Suspense
+      fallback={
+        <div role="status" aria-busy="true" className="grid min-h-[480px] place-items-center rounded-xl bg-[var(--bg-subtle)] text-sm text-[var(--text-muted)] sm:min-h-[590px]">
+          Ielādē laboratoriju…
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 const Module1Scene = dynamic(() => import('@/components/scenes3d/Module1Scene').then((m) => m.Module1Scene));
 const Module2Scene = dynamic(() => import('@/components/scenes3d/Module2Scene').then((m) => m.Module2Scene));
@@ -118,7 +140,7 @@ export function ModuleView({ moduleId }: { moduleId: number }) {
     <LessonTemplate
       key={moduleData.id}
       moduleData={moduleData}
-      lab2d={lab2d}
+      lab2d={<LabBoundary key={moduleData.id}>{lab2d}</LabBoundary>}
       scene3d={<DeferredScene>{scene3d}</DeferredScene>}
     />
   );

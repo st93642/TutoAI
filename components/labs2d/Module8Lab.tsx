@@ -209,7 +209,7 @@ export function Module8Lab() {
                 t.sentiment === 'pos'
                   ? 'bg-[var(--accent-secondary-soft)] font-semibold text-[var(--accent-secondary)]'
                   : t.sentiment === 'neg'
-                  ? 'bg-[var(--accent-error-soft)] font-semibold text-[var(--accent-error)]'
+                  ? 'bg-[var(--accent-error-soft)] font-semibold text-[var(--text-primary)]'
                   : 'text-[var(--text-muted)]'
               }`}
             >
